@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第一次當媽媽，請多照顧自己｜泌乳明師 新手媽媽專屬照顧指南</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oat: '#FDF8F3',
+            cardbg: '#FFFDFB',
+            blush: {
+              50: '#FDECE8',
+              100: '#FADBD4',
+              200: '#F6B8B1',
+              400: '#DF8E86',
+              600: '#C86D63',
+            },
+            cocoa: '#5C3A2E',
+            terracotta: '#C86D63',
+            sage: {
+              50: '#F2F6F3',
+              100: '#E2ECE4',
+              500: '#7F9A83',
+              600: '#627D66',
+            },
+            muted: '#846A62',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FDF8F3;
+      color: #5C3A2E;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1, h2, h3, .font-serif-title {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 統一第 1 至第 10 頁卡片寬度、間距與盒模型 */
+    .book-page {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #FFFDFB;
+    }
+
+    .book-page.active {
+      display: block;
+      animation: gentleFadeIn 0.22s ease-out;
+    }
+
+    @keyframes gentleFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 封面插畫固定 1000:1130 比例畫布框 */
+    .cover-illustration-frame {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1000 / 1130;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      background-color: #FDF5F3;
+      border: 1.5px solid #F3D8D3;
+      box-shadow: 0 10px 24px -10px rgba(92, 58, 46, 0.14);
+      position: relative;
+    }
+
+    .cover-illustration-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .warm-wash {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(246, 184, 177, 0.28) 0%, transparent 46%),
+        radial-gradient(circle at 88% 86%, rgba(127, 154, 131, 0.12) 0%, transparent 46%),
+        #FFFDFB;
+    }
+  </style>
+
+  <!-- 核心互動控制腳本：置於最頂端並使用事件委派與直接綁定雙重保險，不受任何外部資源或 Canvas 繪圖影響 -->
+  <script>
+    (function () {
+      'use strict';
+
+      var TOTAL_PAGES = 10;
+      var currentPage = 1;
+      var activeDiaperDay = 1;
+      var memStore = {};
+
+      var CHAPTER_TITLES = [
+        'P.1 封面｜第一次當媽媽，請多照顧自己',
+        'P.2 孕期待產包 Check list',
+        'P.3 神隊友養成・上｜懷孕＆出產房篇',
+        'P.4 神隊友養成・下｜坐月子篇',
+        'P.5 餵養選擇｜母奶好還是配方奶好？',
+        'P.6 產後開奶｜剛生完怎麼開始擠奶？',
+        'P.7 溫柔轉身｜退奶比餵奶更需要勇氣',
+        'P.8 寶寶吃飽觀察、安全睡眠 ＆ 尿布紀錄',
+        'P.9 品牌陪伴與服務｜泌乳明師',
+        'P.10 產後求助聯絡紀錄 ＆ 衛教資料來源'
+      ];
+
+      var BAG_GROUPS = [
+        {
+          id: 'docs',
+          title: '📋 證件與重要文件',
+          items: [
+            { id: 'doc_1', label: '媽媽健保卡 ＆ 媽媽身分證' },
+            { id: 'doc_2', label: '孕婦健康手冊（媽媽手冊）' },
+            { id: 'doc_3', label: '配偶身分證、健保卡 ＆ 備用現金' }
+          ]
+        },
+        {
+          id: 'mom',
+          title: '👜 媽媽住院與產後用品',
+          items: [
+            { id: 'mom_1', label: '看護墊（待產內診、破水及產後墊床上使用）' },
+            { id: 'mom_2', label: '免洗內褲 ＆ 產褥墊（觀察惡露量與出血狀況）' },
+            { id: 'mom_3', label: '會陰沖洗器（產後如廁清潔、降低感染風險）' },
+            { id: 'mom_4', label: '束腹帶（剖腹產後支托傷口減輕拉扯）' },
+            { id: 'mom_5', label: '安睡褲／夜用衛生棉 ＆ 個人洗漱保養用品' }
+          ]
+        },
+        {
+          id: 'baby',
+          title: '👶 寶寶出院用品',
+          items: [
+            { id: 'baby_1', label: '寶寶軟頭電子體溫計（產房剛出生測量體溫用）' },
+            { id: 'baby_2', label: '寶寶出院紗布衣、包巾與 1–2 片尿布' }
+          ]
+        },
+        {
+          id: 'partner',
+          title: '🦸 神隊友陪產包',
+          items: [
+            { id: 'ptn_1', label: '減壓球（避免另一半的手被陣痛捏到瘀青）' },
+            { id: 'ptn_2', label: '手機充電線 ＆ 行動電源（隨時記錄與聯繫）' },
+            { id: 'ptn_3', label: '保暖外套（產房與恢復室冷氣通常較強）' },
+            { id: 'ptn_4', label: '好消化的補充能量小零食與飲用水' }
+          ]
+        }
+      ];
+
+      var DIAPER_STANDARDS = {
+        1: 'Day 1 參考：至少 1 片濕尿布、1 次墨綠色胎便',
+        2: 'Day 2 參考：至少 2 片濕尿布、1–2 次深綠轉棕便便',
+        3: 'Day 3 參考：至少 3 片濕尿布、2 次以上過渡便',
+        4: 'Day 4 參考：至少 4 片濕尿布、2–3 次黃綠／黃色軟便',
+        5: 'Day 5 參考：每天 6 片以上重濕尿布、2–3 次以上金黃色便',
+        6: 'Day 6 參考：每天 6 片以上重濕尿布、尿液淡黃清澈',
+        7: 'Day 7 參考：每天 6 片以上重濕尿布、體重逐步穩定回升'
+      };
+
+      function getStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+        }
+      }
+
+      function setStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memStore[key] = String(val);
+        }
+      }
+
+      function showToastMessage(msg) {
+        var toast = document.getElementById('toastBanner');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        if (toast._hideTimer) clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(function () {
+          toast.classList.add('opacity-0');
+        }, 1800);
+      }
+
+      /* 頁面切換核心函式 */
+      function switchToPage(targetPage) {
+        var pageNum = parseInt(targetPage, 10);
+        if (isNaN(pageNum) || pageNum < 1) pageNum = 1;
+        if (pageNum > TOTAL_PAGES) pageNum = TOTAL_PAGES;
+        currentPage = pageNum;
+
+        var pages = document.querySelectorAll('.book-page');
+        for (var i = 0; i < pages.length; i++) {
+          var p = parseInt(pages[i].getAttribute('data-page'), 10);
+          if (p === currentPage) {
+            pages[i].classList.add('active');
+          } else {
+            pages[i].classList.remove('active');
+          }
+        }
+
+        var topCounter = document.getElementById('topPageCounter');
+        if (topCounter) topCounter.textContent = 'P.' + currentPage + ' / ' + TOTAL_PAGES;
+
+        var bottomCounter = document.getElementById('bottomPageCounter');
+        if (bottomCounter) bottomCounter.textContent = currentPage + ' / ' + TOTAL_PAGES;
+
+        var progressBar = document.getElementById('topProgressBar');
+        if (progressBar) progressBar.style.width = ((currentPage / TOTAL_PAGES) * 100) + '%';
+
+        var prevBtn = document.getElementById('prevPageBtn');
+        var nextBtn = document.getElementById('nextPageBtn');
+        if (prevBtn) prevBtn.disabled = currentPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentPage >= TOTAL_PAGES;
+
+        var drawerItems = document.querySelectorAll('[data-drawer-page]');
+        for (var j = 0; j < drawerItems.length; j++) {
+          var dp = parseInt(drawerItems[j].getAttribute('data-drawer-page'), 10);
+          if (dp === currentPage) {
+            drawerItems[j].classList.add('bg-blush-100', 'font-bold', 'text-terracotta');
+          } else {
+            drawerItems[j].classList.remove('bg-blush-100', 'font-bold', 'text-terracotta');
+          }
+        }
+
+        var dots = document.querySelectorAll('[data-dot-page]');
+        for (var k = 0; k < dots.length; k++) {
+          var dotP = parseInt(dots[k].getAttribute('data-dot-page'), 10);
+          if (dotP === currentPage) {
+            dots[k].classList.add('w-5', 'bg-terracotta');
+            dots[k].classList.remove('w-2.5', 'bg-blush-200');
+          } else {
+            dots[k].classList.remove('w-5', 'bg-terracotta');
+            dots[k].classList.add('w-2.5', 'bg-blush-200');
+          }
+        }
+
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      /* 側邊目錄抽屜控制 */
+      function toggleDrawer(open) {
+        var drawer = document.getElementById('navDrawer');
+        if (!drawer) return;
+        if (open) {
+          drawer.classList.remove('hidden');
+          drawer.setAttribute('aria-hidden', 'false');
+        } else {
+          drawer.classList.add('hidden');
+          drawer.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      function buildNavigationMenus() {
+        var listEl = document.getElementById('drawerChapterList');
+        if (listEl) {
+          listEl.textContent = '';
+          for (var i = 0; i < CHAPTER_TITLES.length; i++) {
+            var pNum = i + 1;
+            var li = document.createElement('li');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-action', 'goto-page');
+            btn.setAttribute('data-page', String(pNum));
+            btn.setAttribute('data-drawer-page', String(pNum));
+            btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between hover:bg-blush-50 text-cocoa text-xs sm:text-sm';
+
+            var spanTitle = document.createElement('span');
+            spanTitle.className = 'truncate';
+            spanTitle.textContent = CHAPTER_TITLES[i];
+
+            var spanTag = document.createElement('span');
+            spanTag.className = 'text-xs text-muted ml-2 shrink-0';
+            spanTag.textContent = 'P.' + pNum;
+
+            btn.appendChild(spanTitle);
+            btn.appendChild(spanTag);
+            li.appendChild(btn);
+            listEl.appendChild(li);
+          }
+        }
+
+        var dotsEl = document.getElementById('bottomPageDots');
+        if (dotsEl) {
+          dotsEl.textContent = '';
+          for (var d = 1; d <= TOTAL_PAGES; d++) {
+            var dotBtn = document.createElement('button');
+            dotBtn.type = 'button';
+            dotBtn.setAttribute('data-action', 'goto-page');
+            dotBtn.setAttribute('data-page', String(d));
+            dotBtn.setAttribute('data-dot-page', String(d));
+            dotBtn.setAttribute('aria-label', '前往第 ' + d + ' 頁');
+            dotBtn.className = 'w-2.5 h-2.5 rounded-full bg-blush-200 transition-all shrink-0 cursor-pointer';
+            dotsEl.appendChild(dotBtn);
+          }
+        }
+      }
+
+      /* P.2 待產包互動勾選清單 */
+      var BAG_KEY = 'mizooming_bag_state_v10';
+      function loadBagState() {
+        try {
+          return JSON.parse(getStorage(BAG_KEY) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function renderBagChecklist() {
+        var container = document.getElementById('bagChecklistContainer');
+        if (!container) return;
+        var state = loadBagState();
+        container.textContent = '';
+
+        var total = 0;
+        var done = 0;
+
+        for (var g = 0; g < BAG_GROUPS.length; g++) {
+          var grp = BAG_GROUPS[g];
+          var grpWrap = document.createElement('div');
+          grpWrap.className = 'space-y-1.5';
+
+          var grpTitle = document.createElement('p');
+          grpTitle.className = 'text-xs sm:text-sm font-bold text-terracotta pt-1';
+          grpTitle.textContent = grp.title;
+          grpWrap.appendChild(grpTitle);
+
+          for (var idx = 0; idx < grp.items.length; idx++) {
+            var item = grp.items[idx];
+            total += 1;
+            var isChecked = Boolean(state[item.id]);
+            if (isChecked) done += 1;
+
+            var itemBtn = document.createElement('button');
+            itemBtn.type = 'button';
+            itemBtn.setAttribute('data-action', 'toggle-bag-item');
+            itemBtn.setAttribute('data-item-id', item.id);
+            itemBtn.className = 'w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition cursor-pointer ' +
+              (isChecked ? 'bg-sage-50/75 border-sage-500/50' : 'bg-white border-blush-200/80 hover:border-blush-400');
+
+            var boxSpan = document.createElement('span');
+            boxSpan.className = 'w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 border ' +
+              (isChecked ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-blush-400 text-transparent');
+            boxSpan.textContent = '✓';
+
+            var textSpan = document.createElement('span');
+            textSpan.className = 'text-xs sm:text-sm ' + (isChecked ? 'line-through text-muted' : 'text-cocoa font-medium');
+            textSpan.textContent = item.label;
+
+            itemBtn.appendChild(boxSpan);
+            itemBtn.appendChild(textSpan);
+            grpWrap.appendChild(itemBtn);
+          }
+
+          container.appendChild(grpWrap);
+        }
+
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        var countLabel = document.getElementById('bagChecklistCount');
+        var barFill = document.getElementById('bagChecklistBar');
+        if (countLabel) countLabel.textContent = '已完成 ' + done + ' / ' + total + ' 項（' + pct + '%）';
+        if (barFill) barFill.style.width = pct + '%';
+      }
+
+      /* P.8 第 1～7 天互動尿布紀錄表 */
+      var DIAPER_KEY = 'mizooming_diaper_days_v10';
+      function loadDiaperState() {
+        var fallback = {
+          1: { wet: 0, stool: 0 },
+          2: { wet: 0, stool: 0 },
+          3: { wet: 0, stool: 0 },
+          4: { wet: 0, stool: 0 },
+          5: { wet: 0, stool: 0 },
+          6: { wet: 0, stool: 0 },
+          7: { wet: 0, stool: 0 }
+        };
+        try {
+          var parsed = JSON.parse(getStorage(DIAPER_KEY) || 'null');
+          if (parsed && typeof parsed === 'object') {
+            for (var d = 1; d <= 7; d++) {
+              if (parsed[d]) {
+                fallback[d].wet = Math.max(0, parseInt(parsed[d].wet, 10) || 0);
+                fallback[d].stool = Math.max(0, parseInt(parsed[d].stool, 10) || 0);
+              }
+            }
+          }
+        } catch (e) {}
+        return fallback;
+      }
+
+      function renderDiaperTracker() {
+        var data = loadDiaperState();
+        var tabsEl = document.getElementById('diaperDayTabs');
+        if (tabsEl) {
+          tabsEl.textContent = '';
+          for (var d = 1; d <= 7; d++) {
+            var tabBtn = document.createElement('button');
+            tabBtn.type = 'button';
+            tabBtn.setAttribute('data-action', 'select-diaper-day');
+            tabBtn.setAttribute('data-day', String(d));
+            var isSel = d === activeDiaperDay;
+            tabBtn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ' +
+              (isSel
+                ? 'bg-terracotta text-white shadow-2xs'
+                : 'bg-white text-cocoa border border-blush-200 hover:bg-blush-50');
+            tabBtn.textContent = 'Day ' + d;
+            tabsEl.appendChild(tabBtn);
+          }
+        }
+
+        var dayData = data[activeDiaperDay] || { wet: 0, stool: 0 };
+        var wetValEl = document.getElementById('diaperWetCount');
+        var stoolValEl = document.getElementById('diaperStoolCount');
+        var stdHintEl = document.getElementById('diaperDayStandard');
+
+        if (wetValEl) wetValEl.textContent = String(dayData.wet);
+        if (stoolValEl) stoolValEl.textContent = String(dayData.stool);
+        if (stdHintEl) stdHintEl.textContent = DIAPER_STANDARDS[activeDiaperDay] || '';
+      }
+
+      /* P.10 產後安心求助聯絡小卡自動儲存 */
+      var CONTACT_KEY = 'mizooming_contacts_v10';
+      function initContactCardStorage() {
+        var saved = {};
+        try {
+          saved = JSON.parse(getStorage(CONTACT_KEY) || '{}') || {};
+        } catch (e) {
+          saved = {};
+        }
+
+        var fields = document.querySelectorAll('.contact-field');
+        for (var i = 0; i < fields.length; i++) {
+          var field = fields[i];
+          var k = field.getAttribute('data-contact-key');
+          if (k && saved[k]) {
+            field.value = String(saved[k]);
+          }
+          field.addEventListener('input', function (ev) {
+            var target = ev.target;
+            var key = target.getAttribute('data-contact-key');
+            if (!key) return;
+            var current = {};
+            try {
+              current = JSON.parse(getStorage(CONTACT_KEY) || '{}') || {};
+            } catch (e) {
+              current = {};
+            }
+            current[key] = target.value;
+            setStorage(CONTACT_KEY, JSON.stringify(current));
+
+            var tag = document.getElementById('contactAutoSavedTag');
+            if (tag) {
+              tag.classList.remove('opacity-0');
+              if (tag._timer) clearTimeout(tag._timer);
+              tag._timer = setTimeout(function () {
+                tag.classList.add('opacity-0');
+              }, 1600);
+            }
+          });
+        }
+      }
+
+      /* 全域點擊事件委派：確保所有按鈕在任何時刻 100% 可點擊 */
+      document.addEventListener('click', function (event) {
+        var trigger = event.target.closest('[data-action]');
+        if (!trigger) return;
+
+        var action = trigger.getAttribute('data-action');
+
+        if (action === 'open-drawer') {
+          event.preventDefault();
+          toggleDrawer(true);
+        } else if (action === 'close-drawer') {
+          event.preventDefault();
+          toggleDrawer(false);
+        } else if (action === 'goto-page') {
+          event.preventDefault();
+          var targetP = trigger.getAttribute('data-page');
+          switchToPage(targetP);
+          toggleDrawer(false);
+        } else if (action === 'prev-page') {
+          event.preventDefault();
+          switchToPage(currentPage - 1);
+        } else if (action === 'next-page') {
+          event.preventDefault();
+          switchToPage(currentPage + 1);
+        } else if (action === 'toggle-bag-item') {
+          event.preventDefault();
+          var itemId = trigger.getAttribute('data-item-id');
+          if (itemId) {
+            var st = loadBagState();
+            st[itemId] = !st[itemId];
+            setStorage(BAG_KEY, JSON.stringify(st));
+            renderBagChecklist();
+          }
+        } else if (action === 'reset-bag') {
+          event.preventDefault();
+          setStorage(BAG_KEY, JSON.stringify({}));
+          renderBagChecklist();
+          showToastMessage('待產包勾選已重設');
+        } else if (action === 'select-diaper-day') {
+          event.preventDefault();
+          var dayNum = parseInt(trigger.getAttribute('data-day'), 10);
+          if (dayNum >= 1 && dayNum <= 7) {
+            activeDiaperDay = dayNum;
+            renderDiaperTracker();
+          }
+        } else if (action === 'adjust-diaper') {
+          event.preventDefault();
+          var kind = trigger.getAttribute('data-kind');
+          var delta = parseInt(trigger.getAttribute('data-delta'), 10) || 0;
+          var dState = loadDiaperState();
+          if (dState[activeDiaperDay] && (kind === 'wet' || kind === 'stool')) {
+            dState[activeDiaperDay][kind] = Math.max(0, (dState[activeDiaperDay][kind] || 0) + delta);
+            setStorage(DIAPER_KEY, JSON.stringify(dState));
+            renderDiaperTracker();
+          }
+        } else if (action === 'reset-diaper-day') {
+          event.preventDefault();
+          var dReset = loadDiaperState();
+          dReset[activeDiaperDay] = { wet: 0, stool: 0 };
+          setStorage(DIAPER_KEY, JSON.stringify(dReset));
+          renderDiaperTracker();
+          showToastMessage('Day ' + activeDiaperDay + ' 尿布次數已歸零');
+        }
+      });
+
+      /* 鍵盤左右方向鍵與 ESC 支援 */
+      document.addEventListener('keydown', function (event) {
+        var tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (event.key === 'ArrowLeft') switchToPage(currentPage - 1);
+        if (event.key === 'ArrowRight') switchToPage(currentPage + 1);
+        if (event.key === 'Escape') toggleDrawer(false);
+      });
+
+      /* DOM 載入完成後立即初始化互動介面 */
+      function bootstrapGuideUI() {
+        buildNavigationMenus();
+        switchToPage(1);
+        renderBagChecklist();
+        renderDiaperTracker();
+        initContactCardStorage();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrapGuideUI);
+      } else {
+        bootstrapGuideUI();
+      }
+    })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blush-200 selection:text-cocoa">
+
+  <!-- 頂部固定導覽列（左側圓形品牌徽章與副標、右側頁碼與目錄按鈕、下方粉色進度條） -->
+  <header class="sticky top-0 z-40 bg-oat/95 backdrop-blur-md border-b border-blush-200/80">
+    <div class="w-full max-w-[680px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- 左側：內嵌 SVG 圓形徽章與品牌標題 -->
+      <button type="button" data-action="goto-page" data-page="1" class="flex items-center gap-2.5 min-w-0 text-left group cursor-pointer focus:outline-none">
+        <span class="w-9 h-9 rounded-full bg-blush-200 border border-blush-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            <circle cx="50" cy="50" r="48" fill="#F6B8B1" />
+            <circle cx="50" cy="50" r="43" fill="none" stroke="#FFFDFB" stroke-width="2" stroke-opacity="0.8" />
+            <text x="50" y="45" text-anchor="middle" fill="#5C3A2E" font-size="16.5" font-weight="700" font-family="Noto Serif TC, serif">泌乳明師</text>
+            <text x="50" y="61" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700" letter-spacing="0.8">MIZOOMING</text>
+            <text x="50" y="72" text-anchor="middle" fill="#627D66" font-size="6.5" font-weight="700" letter-spacing="1.2">STUDIO</text>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="font-serif-title text-xs sm:text-sm font-bold text-cocoa truncate group-hover:text-terracotta transition">
+            泌乳明師 MIZOOMING STUDIO
+          </p>
+          <p class="text-[11px] text-muted truncate">新手媽媽專屬照顧指南</p>
+        </div>
+      </button>
+
+      <!-- 右側：頁碼膠囊 + 目錄按鈕 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="topPageCounter" class="px-2.5 py-1.5 rounded-full bg-blush-50 text-terracotta border border-blush-200/80 text-xs font-bold">
+          P.1 / 10
+        </span>
+        <button id="openDrawerBtn" type="button" data-action="open-drawer" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-terracotta hover:bg-blush-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95 cursor-pointer">
+          <span aria-hidden="true">☰</span>
+          <span>目錄</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 頂部閱讀進度條 -->
+    <div class="w-full h-1 bg-blush-50">
+      <div id="topProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 10%;"></div>
+    </div>
+  </header>
+
+  <!-- 側邊目錄抽屜（點擊目錄滑出，點擊遮罩或 X 關閉，點擊任一章節立即跳頁） -->
+  <div id="navDrawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+    <div data-action="close-drawer" class="absolute inset-0 bg-cocoa/45 backdrop-blur-xs cursor-pointer"></div>
+    <nav class="relative w-80 max-w-[85vw] h-full bg-oat shadow-2xl border-r border-blush-200 flex flex-col justify-between p-5 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-blush-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-10 h-10 rounded-full bg-blush-200 border border-blush-400/50 flex items-center justify-center shrink-0 overflow-hidden">
+              <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+                <circle cx="50" cy="50" r="48" fill="#F6B8B1" />
+                <circle cx="50" cy="50" r="43" fill="none" stroke="#FFFDFB" stroke-width="2" stroke-opacity="0.8" />
+                <text x="50" y="45" text-anchor="middle" fill="#5C3A2E" font-size="16.5" font-weight="700" font-family="Noto Serif TC, serif">泌乳明師</text>
+                <text x="50" y="61" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700" letter-spacing="0.8">MIZOOMING</text>
+                <text x="50" y="72" text-anchor="middle" fill="#627D66" font-size="6.5" font-weight="700" letter-spacing="1.2">STUDIO</text>
+              </svg>
+            </span>
+            <div>
+              <p class="text-[11px] font-bold tracking-wider text-terracotta">MIZOOMING STUDIO</p>
+              <h2 class="text-base font-bold text-cocoa">手冊章節目錄（P.1–P.10）</h2>
+            </div>
+          </div>
+          <button type="button" data-action="close-drawer" aria-label="關閉目錄" class="p-2 rounded-full hover:bg-blush-100 text-cocoa font-bold text-base cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <ul id="drawerChapterList" class="mt-4 space-y-1.5">
+          <!-- 由頂端核心腳本動態產生 P.1 - P.10 章節按鈕 -->
+        </ul>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-blush-100">
+        <p class="text-xs text-sage-600 font-medium leading-relaxed">
+          🌿 待產包勾選、尿布紀錄與求助聯絡小卡會自動儲存在您的手機瀏覽器中
+        </p>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 主要 10 頁置中容器 -->
+  <main class="w-full max-w-[680px] mx-auto px-4 pt-6 pb-8 flex-1">
+
+    <!-- ==================== P.1 封面 ==================== -->
+    <section class="book-page active warm-wash rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="1">
+      <div class="flex flex-col items-center text-center">
+        <!-- 品牌圓形徽章 -->
+        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/95 border border-blush-200/80 shadow-2xs mb-4">
+          <span class="w-11 h-11 rounded-full bg-blush-200 border border-blush-400/50 flex items-center justify-center shrink-0 overflow-hidden">
+            <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+              <circle cx="50" cy="50" r="48" fill="#F6B8B1" />
+              <circle cx="50" cy="50" r="43" fill="none" stroke="#FFFDFB" stroke-width="2" stroke-opacity="0.8" />
+              <text x="50" y="45" text-anchor="middle" fill="#5C3A2E" font-size="16.5" font-weight="700" font-family="Noto Serif TC, serif">泌乳明師</text>
+              <text x="50" y="61" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700" letter-spacing="0.8">MIZOOMING</text>
+              <text x="50" y="72" text-anchor="middle" fill="#627D66" font-size="6.5" font-weight="700" letter-spacing="1.2">STUDIO</text>
+            </svg>
+          </span>
+          <div class="text-left">
+            <p class="font-serif-title text-sm sm:text-base font-bold text-cocoa leading-tight">泌乳明師</p>
+            <p class="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] text-terracotta">MIZOOMING STUDIO</p>
+          </div>
+        </div>
+
+        <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-cocoa tracking-wide leading-snug">
+          第一次當媽媽，請多照顧自己
+        </h1>
+
+        <span class="mt-3 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-terracotta text-white text-xs sm:text-sm font-bold tracking-wider shadow-2xs">
+          <span>・</span>
+          <span>新手媽媽專屬照顧指南</span>
+          <span>・</span>
+        </span>
+      </div>
+
+      <!-- 獨立 1000x1130 比例溫暖水彩插畫框（無任何文字或按鈕疊加其上） -->
+      <div class="mt-5 mb-5">
+        <div class="cover-illustration-frame">
+          <canvas
+            id="coverWatercolorCanvas"
+            width="1000"
+            height="1130"
+            aria-label="泌乳明師 孕媽咪閱讀照顧指南溫暖水彩插畫"
+          ></canvas>
+        </div>
+      </div>
+
+      <!-- 下方溫柔引言、四大陪伴標籤與開始閱讀按鈕 -->
+      <div class="text-center space-y-4">
+        <p class="font-serif-title text-base sm:text-lg font-bold text-terracotta">
+          照顧寶寶之前，先溫柔地照顧好自己
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-2xl bg-white/95 border border-blush-200/80 py-2.5 px-2 flex flex-col items-center justify-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-blush-50 text-terracotta flex items-center justify-center text-base">🧳</span>
+            <span class="text-xs font-bold text-cocoa">孕期準備</span>
+          </div>
+          <div class="rounded-2xl bg-white/95 border border-blush-200/80 py-2.5 px-2 flex flex-col items-center justify-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-blush-50 text-terracotta flex items-center justify-center text-base">🤝</span>
+            <span class="text-xs font-bold text-cocoa">神隊友攻略</span>
+          </div>
+          <div class="rounded-2xl bg-white/95 border border-blush-200/80 py-2.5 px-2 flex flex-col items-center justify-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center text-base">🤱</span>
+            <span class="text-xs font-bold text-cocoa">產後餵養</span>
+          </div>
+          <div class="rounded-2xl bg-white/95 border border-blush-200/80 py-2.5 px-2 flex flex-col items-center justify-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-blush-50 text-terracotta flex items-center justify-center text-base">🕊️</span>
+            <span class="text-xs font-bold text-cocoa">退奶陪伴</span>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="button" data-action="goto-page" data-page="2" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-terracotta hover:bg-blush-600 text-white font-bold text-base shadow-sm transition active:scale-95 cursor-pointer">
+            <span>開始閱讀指南 →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P.2 孕期待產包 Check list ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="2">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 02｜孕期準備</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">孕期待產包 Check list</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">🧳</div>
+      </div>
+
+      <p class="text-sm sm:text-base text-cocoa/90 mb-4 leading-relaxed">
+        待產包整理成一袋「拎著就能出發」最安心！住院耗材先準備夠用就好，之後去月子中心或產後護理之家再依實際需求補充，才不會買太多用不完。
+      </p>
+
+      <!-- 互動式待產包勾選清單 -->
+      <div class="rounded-2xl bg-blush-50/75 border border-blush-200 p-4 sm:p-5 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-xs font-bold text-sage-600">🌿 點擊項目即可勾選（進度自動儲存）</span>
+            <h3 class="text-base font-bold text-cocoa">待產包打包進度</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="bagChecklistCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-terracotta border border-blush-200">已完成 0 / 14 項（0%）</span>
+            <button type="button" data-action="reset-bag" class="text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-blush-50 text-cocoa font-medium border border-blush-200 transition cursor-pointer">
+              重設勾選
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden mb-4 border border-blush-200/60">
+          <div id="bagChecklistBar" class="h-full bg-sage-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div id="bagChecklistContainer" class="space-y-4">
+          <!-- 由頂端核心腳本動態產生四大分類勾選項目 -->
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-sage-50 border-l-4 border-sage-500 p-4">
+        <p class="text-sm font-bold text-sage-600 mb-1">🌷 貼心提醒：</p>
+        <p class="text-sm text-cocoa leading-relaxed">
+          電動吸乳器在住院前 2–3 天可帶可不帶（產後 3–5 天才開始大量分泌乳汁），去月子中心再帶去就好；請記得讓神隊友也一起看過這份清單！
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== P.3 神隊友養成・上｜懷孕＆出產房篇 ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="3">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 03｜神隊友養成・上</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">神隊友養成・上｜懷孕＆出產房篇</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">🤝</div>
+      </div>
+
+      <p class="text-sm sm:text-base text-cocoa/90 mb-4 leading-relaxed">
+        沒有人天生就會當爸爸或媽媽，最重要的是<strong>互相扶持、一起學習</strong>。簡單秘訣就是：<span class="font-bold text-terracotta">「說好話、做好事、先忍耐」</span>！
+      </p>
+
+      <!-- 懷孕期神隊友行動 -->
+      <div class="rounded-2xl bg-white border border-blush-100 p-4 sm:p-5 mb-4 space-y-3 text-sm text-cocoa/90">
+        <h3 class="text-base font-bold text-cocoa flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-blush-100 text-terracotta text-xs">懷孕期</span>
+          神隊友四大貼心行動
+        </h3>
+
+        <div class="rounded-xl bg-blush-50/60 border border-blush-100 p-3.5">
+          <p class="font-bold text-terracotta mb-1">① 陪產檢 ＆ 善用法定假別權益</p>
+          <p class="text-xs sm:text-sm leading-relaxed">
+            孕期共有 14 次公費產檢，請善用「陪產檢及陪產假」一起進診間聽衛教、感受寶寶成長。<br />
+            <span class="font-bold text-terracotta">⚠️ 權益提醒：受僱者享有 7 日「陪產檢及陪產假」，陪產檢假與陪產假是合併計算的，事前規劃好天數分配最安心！</span>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-sage-50 border border-sage-100 p-3">
+            <p class="font-bold text-sage-600 text-xs sm:text-sm mb-1">② 主動分擔家務</p>
+            <p class="text-xs leading-relaxed">彎腰、提重物、整理待產包主動接手，讓孕媽咪多休息、減少腰痠疲憊。</p>
+          </div>
+          <div class="rounded-xl bg-sage-50 border border-sage-100 p-3">
+            <p class="font-bold text-sage-600 text-xs sm:text-sm mb-1">③ 溫柔情緒傾聽</p>
+            <p class="text-xs leading-relaxed">懷孕期身體不適與對未知的緊張很正常，多傾聽、少說教就是最好的支持。</p>
+          </div>
+          <div class="rounded-xl bg-sage-50 border border-sage-100 p-3">
+            <p class="font-bold text-sage-600 text-xs sm:text-sm mb-1">④ 一起補齊育兒知識</p>
+            <p class="text-xs leading-relaxed">翻閱爸爸孕產育兒手冊與國健署官方資料，提早成為可靠的好隊友。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 出產房那一刻對老婆說的話 -->
+      <div class="rounded-2xl bg-blush-50 border-2 border-blush-200 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-terracotta text-white text-xs font-bold">出產房那一刻</span>
+          <h3 class="text-base font-bold text-cocoa">請先走向老婆，而不是只看寶寶！</h3>
+        </div>
+        <p class="text-sm text-cocoa/90 leading-relaxed mb-3">
+          寶寶推出產房時，大家常圍著嬰兒車看寶寶而忽略剛經歷生產的媽媽。在情況允許下，請第一時間走向老婆、輕撫她的額頭或牽起她的手，給她最直接的肯定：
+        </p>
+        <div class="rounded-xl bg-white p-3.5 border border-blush-200 space-y-1.5 text-sm font-bold text-terracotta">
+          <p>💖 「辛苦了，謝謝妳這麼勇敢！」</p>
+          <p>💖 「妳和寶寶都平安，我一直在妳身邊。」</p>
+          <p>💖 「我先去辦手續，等一下馬上回來陪妳。」</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P.4 神隊友養成・下｜坐月子篇 ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="4">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 04｜神隊友養成・下</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">神隊友養成・下｜坐月子篇</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">🫶</div>
+      </div>
+
+      <!-- 踩雷金句 vs 高情商翻譯 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+        <div class="rounded-2xl bg-blush-50 border border-blush-200 p-4">
+          <div class="text-xs font-bold text-terracotta mb-2">❌ 踩雷金句</div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-cocoa/90">
+            <li>• 「需不需要幫忙？」</li>
+            <li>• 「我不會弄，妳比較厲害」</li>
+            <li>• 「怎麼又在哭了，想太多吧」</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-sage-50 border border-sage-500/40 p-4">
+          <div class="text-xs font-bold text-sage-600 mb-2">⭕ 高情商神隊友翻譯</div>
+          <ul class="space-y-1.5 text-xs sm:text-sm font-bold text-cocoa">
+            <li>• 「我來洗奶瓶跟整理，妳先休息！」</li>
+            <li>• 「我可以學，交給我來練習！」</li>
+            <li>• 「老婆辛苦了，抱一下，我在這裡。」</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-3.5 text-sm text-cocoa/90">
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <h3 class="text-base font-bold text-cocoa mb-1.5">🍼 老婆擠奶時：遞集乳器很重要，請不要開局打遊戲</h3>
+          <p class="leading-relaxed">
+            老婆在擠奶時，在旁邊遞集乳器、倒溫水、幫忙冰存母乳等陪伴都很必要，不要覺得坐在旁邊沒有意義。<br />
+            <span class="text-terracotta font-bold">強烈建議：老婆在擠奶時請不要打開手機開局打遊戲，溫柔的陪伴會讓她安心很多！</span>
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <h3 class="text-base font-bold text-cocoa mb-1.5">🌧️ 接住產後荷爾蒙波動 ＆ 擋掉過度關心的訪客</h3>
+          <p class="leading-relaxed">
+            剛生完因荷爾蒙劇烈變化，情緒容易起伏低落，媽媽自己也不想這樣。若看老婆突然難過落淚，<strong>默默擁抱、遞衛生紙陪伴就好</strong>；同時主動幫忙婉拒或過濾訪客，別讓「奶夠不夠」的過度關心打擾媽媽休息。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P.5 餵養選擇｜母奶好還是配方奶好？ ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="5">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 05｜餵養選擇</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">母奶好還是配方奶好？怎麼選才好？</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">🤱</div>
+      </div>
+
+      <div class="rounded-2xl bg-blush-50/80 border border-blush-200/80 p-4 sm:p-5 mb-4">
+        <p class="text-base font-bold text-terracotta mb-1.5">
+          母奶與配方奶都是愛寶寶的選擇，沒有標準答案！
+        </p>
+        <p class="text-sm sm:text-base text-cocoa/90 leading-relaxed">
+          母奶很好，配方奶也能給寶寶完整營養。泌乳明師始終相信，要怎麼選就是<strong>「看妳」</strong>——沒有哪一種比較高級，也不用因為別人的聲音而自我懷疑。
+        </p>
+      </div>
+
+      <div class="space-y-3.5 text-sm text-cocoa/90">
+        <div class="rounded-2xl bg-white border border-blush-100 p-4 sm:p-5">
+          <h3 class="text-base font-bold text-cocoa mb-2">🌿 採「滾動式調整」，隨時依身心狀態改變</h3>
+          <p class="leading-relaxed mb-2">
+            現在說不出決定也沒有關係，今天全親餵、明天混餵、下週改配方奶，<strong>每一天都可以滾動式調整</strong>。有媽媽原本想直接退奶卻順應變成母乳人生；也有媽媽奶量少少的，依然開心享受親餵時光。
+          </p>
+          <p class="leading-relaxed">
+            請把<strong>媽媽的睡眠品質、心理壓力與身體恢復</strong>放在第一位。有快樂放鬆的媽媽，才有安穩幸福的寶寶。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-blush-50/90 border-l-4 border-terracotta p-4">
+          <p class="text-sm font-bold text-terracotta mb-1">🌷 好媽媽的定義，從來不是用幾 cc 來計算：</p>
+          <p class="text-sm text-cocoa font-bold leading-relaxed">
+            不是不餵母奶就不愛小孩！妳願意懷胎十月、用心照顧寶寶，已經是最棒的媽媽了 ❤️
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P.6 產後開奶｜剛生完怎麼開始擠奶？ ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="6">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 06｜產後開奶</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">剛生完怎麼開始擠奶？奶會自己流出來嗎？</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">💧</div>
+      </div>
+
+      <p class="text-sm sm:text-base text-cocoa/90 mb-4 leading-relaxed">
+        剛生完 <strong>第 1～2 天</strong>，初乳非常珍貴且濃稠，<strong>不會自己噴出來</strong>，需要透過寶寶吸吮（親餵）或溫柔手擠乳給予刺激；而大量分泌乳汁的生理性漲奶期通常在<strong>產後 3～5 天</strong>才報到！
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+        <div class="rounded-2xl bg-white border border-sage-500/35 p-4">
+          <h3 class="text-base font-bold text-sage-600 mb-1.5">✨ 0.1～0.5 cc 都是正常起點</h3>
+          <p class="text-sm text-cocoa/90 leading-relaxed">
+            前幾天每次擠出 <strong>0.1～0.5 cc</strong> 到幾 cc 都很正常！新生兒第一天的胃只有彈珠大小，這幾滴金黃初乳已經足夠給寶寶滿滿抗體。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <h3 class="text-base font-bold text-terracotta mb-1.5">⏰ 固定頻率、溫柔不硬按</h3>
+          <p class="text-sm text-cocoa/90 leading-relaxed">
+            想建立奶量可維持<strong>約每 3 小時刺激一次</strong>，每次單邊約 <strong>10～15 分鐘</strong>即可，切記不要過度用力按壓乳房；若漲奶不適可局部<strong>冷敷</strong>緩解。
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-blush-50/90 border-l-4 border-terracotta p-4">
+        <p class="text-sm font-bold text-terracotta mb-1">🌷 剛生完先睡飽，別急著否定自己：</p>
+        <p class="text-sm text-cocoa leading-relaxed">
+          千萬不要在產後前兩天就輕易給自己下「沒有奶」的定論！先讓身體好好休息睡飽，再搭配規律親餵或手擠乳練習，奶量會一步步跟上來的。
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== P.7 溫柔轉身｜退奶比餵奶更需要勇氣 ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="7">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 07｜溫柔轉身</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">退奶比餵奶更需要勇氣</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">🕊️</div>
+      </div>
+
+      <div class="rounded-2xl bg-blush-50/90 border border-blush-200 p-4 mb-4 text-sm text-cocoa/90 leading-relaxed">
+        <p class="mb-1.5">
+          選擇開始餵母奶需要勇敢，而決定退奶往往需要更多的勇氣。無論妳餵了幾天、幾週或幾個月，這一路的付出都已經非常了不起！
+        </p>
+        <p class="font-bold text-terracotta">
+          退奶不是放棄，而是媽媽依照自己與家庭節奏做出的溫柔選擇。
+        </p>
+      </div>
+
+      <!-- 溫和漸進退奶原則 -->
+      <div class="rounded-2xl bg-white border border-blush-100 p-4 sm:p-5 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-cocoa">溫和漸進退奶四大原則</h3>
+          <span class="px-3 py-1 rounded-full bg-sage-100 text-sage-600 text-xs font-bold">核心：減少刺激</span>
+        </div>
+
+        <ol class="space-y-2.5 text-sm text-cocoa/90">
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blush-100 text-terracotta text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span><strong>拉長擠奶或親餵間隔：</strong>例如從每 3 小時慢慢拉長為 4 小時、5 小時，讓大腦收到減少分泌的訊號。</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blush-100 text-terracotta text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span><strong>減少單次擠奶時間（擠到不漲痛即可，不排空）：</strong>保留一點乳汁在乳房內，能自然抑制乳汁繼續大量製造。</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blush-100 text-terracotta text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span><strong>減少過度刺激 ＆ 搭配冷敷舒緩：</strong>避免熱敷或大力揉搓乳房，漲痛時可冷敷減輕不適。</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-blush-100 text-terracotta text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <span><strong>穿著合身舒適內衣：</strong>選擇包覆支托佳、但不壓迫乳房的內衣；若有硬塊紅腫不適，請尋求專業泌乳師或醫師協助。</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="rounded-2xl bg-sage-50 border-l-4 border-sage-500 p-4">
+        <p class="text-sm font-bold text-sage-600 mb-1">🌷 給準備退奶的妳：</p>
+        <p class="text-xs sm:text-sm text-cocoa font-medium leading-relaxed">
+          愛不會因為停止哺乳而減少，循序漸進退奶，讓身體與心情都能溫柔地被照顧 ❤️
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== P.8 寶寶吃飽觀察、安全睡眠 ＆ 第 1～7 天互動尿布紀錄表 ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="8">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 08｜新生兒照顧</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">寶寶吃飽觀察、安全睡眠 ＆ 第 1～7 天尿布紀錄</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">👶</div>
+      </div>
+
+      <!-- 吃飽訊號 ＆ 安全睡眠 5 原則 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <h3 class="text-sm font-bold text-terracotta mb-2">🍼 寶寶有吃飽的 3 大觀察訊號</h3>
+          <ul class="space-y-1.5 text-xs text-cocoa/90 leading-relaxed">
+            <li><strong>1. 聽見規律吞嚥聲：</strong>吸吮時有明顯「咕嚕」吞嚥節奏。</li>
+            <li><strong>2. 餵完放鬆滿足：</strong>小手掌張開、表情安穩入睡或自在地鬆開乳頭。</li>
+            <li><strong>3. 體重與尿布達標：</strong>出生 1–2 週內體重穩定回升，濕尿布片數符合日齡。</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-sage-50 border border-sage-500/35 p-4">
+          <h3 class="text-sm font-bold text-sage-600 mb-2">🌙 寶寶安全睡眠 5 原則</h3>
+          <ul class="space-y-1.5 text-xs text-cocoa/90 leading-relaxed">
+            <li><strong>1. 同室不同床：</strong>讓寶寶睡在自己的獨立嬰兒床。</li>
+            <li><strong>2. 一律採仰睡：</strong>1 歲以下每次睡眠都讓寶寶仰躺。</li>
+            <li><strong>3. 床面淨空：</strong>不放枕頭、厚棉被、玩偶與防撞護圍。</li>
+            <li><strong>4. 無菸環境：</strong>遠離一手菸與二手三手菸危害。</li>
+            <li><strong>5. 避免過熱：</strong>穿著透氣適中，不幫寶寶過度包裹。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 互動式產後第 1～7 天尿布紀錄表（可切換 Day 1-7 分頁，提供 +/- 計數按鈕） -->
+      <div class="rounded-2xl bg-blush-50/80 border border-blush-200 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-bold text-sage-600">🌿 互動工具｜切換天數並點按 + / - 記錄（自動儲存）</span>
+            <h3 class="text-base font-bold text-cocoa">產後第 1～7 天尿布紀錄表</h3>
+          </div>
+          <button type="button" data-action="reset-diaper-day" class="text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-blush-50 text-cocoa font-medium border border-blush-200 transition cursor-pointer">
+            當日歸零
+          </button>
+        </div>
+
+        <!-- Day 1 至 Day 7 切換分頁列 -->
+        <div id="diaperDayTabs" class="flex flex-wrap gap-1.5 mb-3">
+          <!-- 由頂端核心腳本動態產生 Day 1 - Day 7 按鈕 -->
+        </div>
+
+        <!-- 當日標準提示 -->
+        <div class="rounded-xl bg-white/90 border border-blush-200/80 px-3.5 py-2 mb-3 text-xs font-bold text-terracotta">
+          📌 <span id="diaperDayStandard">Day 1 參考：至少 1 片濕尿布、1 次墨綠色胎便</span>
+        </div>
+
+        <!-- 濕尿布（噓噓）與便便（臭臭）計數器卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white border border-blush-200 p-4 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-cocoa">💧 濕尿布（噓噓）</p>
+              <p class="text-xs text-muted mt-0.5">每次換尿布有重量即算 1 片</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-action="adjust-diaper" data-kind="wet" data-delta="-1" aria-label="減少濕尿布次數" class="w-9 h-9 rounded-full bg-oat hover:bg-blush-100 text-cocoa font-bold text-lg border border-blush-200 flex items-center justify-center active:scale-90 cursor-pointer">
+                −
+              </button>
+              <span id="diaperWetCount" class="w-8 text-center font-serif-title text-xl font-bold text-terracotta">0</span>
+              <button type="button" data-action="adjust-diaper" data-kind="wet" data-delta="1" aria-label="增加濕尿布次數" class="w-9 h-9 rounded-full bg-terracotta hover:bg-blush-600 text-white font-bold text-lg flex items-center justify-center shadow-2xs active:scale-90 cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-blush-200 p-4 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-cocoa">💩 便便（臭臭）</p>
+              <p class="text-xs text-muted mt-0.5">觀察顏色由墨綠轉金黃軟便</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-action="adjust-diaper" data-kind="stool" data-delta="-1" aria-label="減少便便次數" class="w-9 h-9 rounded-full bg-oat hover:bg-blush-100 text-cocoa font-bold text-lg border border-blush-200 flex items-center justify-center active:scale-90 cursor-pointer">
+                −
+              </button>
+              <span id="diaperStoolCount" class="w-8 text-center font-serif-title text-xl font-bold text-sage-600">0</span>
+              <button type="button" data-action="adjust-diaper" data-kind="stool" data-delta="1" aria-label="增加便便次數" class="w-9 h-9 rounded-full bg-sage-500 hover:bg-sage-600 text-white font-bold text-lg flex items-center justify-center shadow-2xs active:scale-90 cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P.9 品牌陪伴與服務｜泌乳明師 MIZOOMING STUDIO ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="9">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 09｜品牌陪伴與服務</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">泌乳明師｜陪妳照顧寶寶，也照顧自己</h2>
+        </div>
+        <span class="w-11 h-11 rounded-full bg-blush-200 border border-blush-400/50 flex items-center justify-center shrink-0 overflow-hidden">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            <circle cx="50" cy="50" r="48" fill="#F6B8B1" />
+            <circle cx="50" cy="50" r="43" fill="none" stroke="#FFFDFB" stroke-width="2" stroke-opacity="0.8" />
+            <text x="50" y="45" text-anchor="middle" fill="#5C3A2E" font-size="16.5" font-weight="700" font-family="Noto Serif TC, serif">泌乳明師</text>
+            <text x="50" y="61" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700" letter-spacing="0.8">MIZOOMING</text>
+            <text x="50" y="72" text-anchor="middle" fill="#627D66" font-size="6.5" font-weight="700" letter-spacing="1.2">STUDIO</text>
+          </svg>
+        </span>
+      </div>
+
+      <p class="text-sm sm:text-base text-cocoa/90 mb-4 leading-relaxed">
+        不管妳正在孕期準備、剛生完不知如何開始擠奶、在母奶與配方奶之間猶豫，或是準備好溫柔退奶，<strong>泌乳明師 MIZOOMING STUDIO</strong> 都在這裡，不帶評斷地給妳最適切的評估與陪伴。
+      </p>
+
+      <!-- 四大專業陪伴服務卡片（第三項包含孕期及產後身體放鬆/孕婦按摩） -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5 text-sm">
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <p class="font-bold text-terracotta mb-1">💗 產前泌乳準備與衛教諮詢</p>
+          <p class="text-xs sm:text-sm text-cocoa/90 leading-relaxed">
+            陪孕媽咪與神隊友在產前建立正確觀念，把知識轉化為產後不慌張的超能力。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <p class="font-bold text-terracotta mb-1">🤱 產後塞奶疏通與溫和泌乳引導</p>
+          <p class="text-xs sm:text-sm text-cocoa/90 leading-relaxed">
+            針對塞奶硬塊、奶量調整、含乳姿勢與擠奶節奏提供一對一溫柔協助。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-sage-500/40 p-4">
+          <p class="font-bold text-sage-600 mb-1">🌷 孕期及產後身體放鬆（孕婦按摩）</p>
+          <p class="text-xs sm:text-sm text-cocoa/90 leading-relaxed">
+            專為孕期與產後設計的溫和舒緩調理，釋放肩頸腰背緊繃，讓媽媽好好喘息充電。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-blush-100 p-4">
+          <p class="font-bold text-cocoa mb-1">🕊️ 溫柔漸進退奶規劃與身心陪伴</p>
+          <p class="text-xs sm:text-sm text-cocoa/90 leading-relaxed">
+            尊重每一位媽媽的決定，陪妳循序漸進減少刺激，安心迎向下一段育兒旅程。
+          </p>
+        </div>
+      </div>
+
+      <!-- 官方 LINE 導流卡片（真實可掃描 https://lin.ee/ri0N7xR QR Code + 綠色按鈕） -->
+      <div class="rounded-2xl bg-gradient-to-br from-blush-50 via-white to-sage-50 border-2 border-blush-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+        <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-2xl bg-white p-2.5 border border-blush-200 shadow-2xs shrink-0 flex items-center justify-center">
+          <canvas
+            id="lineQrCodeCanvas"
+            width="360"
+            height="360"
+            class="w-full h-full block"
+            aria-label="泌乳明師 LINE 官方帳號 QR Code (https://lin.ee/ri0N7xR)"
+          ></canvas>
+        </div>
+
+        <div class="flex-1 text-center sm:text-left space-y-2.5">
+          <span class="inline-block px-3 py-1 rounded-full bg-[#06C755]/15 text-[#059E44] text-xs font-bold">
+            LINE 官方帳號一對一陪伴
+          </span>
+          <h3 class="text-lg font-bold text-cocoa">加入泌乳明師官方 LINE</h3>
+          <p class="text-xs sm:text-sm text-cocoa/90 leading-relaxed">
+            任何孕期準備、哺乳疑問、孕婦按摩或退奶預約，歡迎掃描左側 QR Code 或點擊下方按鈕聯繫我們。
+          </p>
+          <div class="pt-1">
+            <a
+              href="https://lin.ee/ri0N7xR"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#06C755] hover:bg-[#05B34C] text-white font-bold text-sm shadow-sm transition active:scale-95"
+            >
+              <span>前往 LINE 官方帳號 →</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P.10 產後求助聯絡紀錄 ＆ 衛教資料來源 ==================== -->
+    <section class="book-page rounded-3xl shadow-md border border-blush-200/80 p-5 sm:p-8" data-page="10">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-terracotta uppercase">PAGE 10｜安心後盾</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa mt-1">產後求助聯絡紀錄 ＆ 衛教資料來源</h2>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-center text-xl shrink-0">📞</div>
+      </div>
+
+      <!-- 產後安心求助聯絡小卡（localStorage 自動儲存） -->
+      <div class="rounded-2xl bg-blush-50/75 border border-blush-200 p-4 sm:p-5 mb-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-cocoa">📝 產後安心求助聯絡小卡</h3>
+            <p class="text-xs text-muted">先把重要電話填好，需要時打開手機就能立刻找到人</p>
+          </div>
+          <span id="contactAutoSavedTag" class="text-xs font-bold text-sage-600 bg-white px-2.5 py-1 rounded-full border border-sage-500/40 opacity-0 transition-opacity">
+            ✓ 已自動儲存
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">🏥 生產醫院產房 / 嬰兒室電話</label>
+            <input type="text" data-contact-key="hospital_phone" placeholder="例如：02-2345-6789 轉產房" class="contact-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-blush-200 text-cocoa text-xs sm:text-sm focus:outline-none focus:border-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">🏡 月中 / 護理師電話</label>
+            <input type="text" data-contact-key="postpartum_center" placeholder="例如：護理站分機 / 房號" class="contact-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-blush-200 text-cocoa text-xs sm:text-sm focus:outline-none focus:border-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">🤱 泌乳顧問聯絡方式</label>
+            <input type="text" data-contact-key="lactation_consultant" placeholder="泌乳明師 LINE 或預約資訊" class="contact-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-blush-200 text-cocoa text-xs sm:text-sm focus:outline-none focus:border-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">🦸 神隊友緊急聯絡</label>
+            <input type="text" data-contact-key="partner_emergency" placeholder="另一半 / 家人緊急電話" class="contact-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-blush-200 text-cocoa text-xs sm:text-sm focus:outline-none focus:border-terracotta" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 雙欄求助專線卡片（無安心專線 1925；左側泌乳明師諮詢專線、右側國健署孕產兒關懷專線） -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <div class="rounded-2xl bg-white border-2 border-blush-200 p-4 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blush-100 text-terracotta text-xs font-bold mb-1.5">
+              品牌一對一諮詢
+            </span>
+            <h3 class="text-base font-bold text-cocoa">🌷 泌乳明師諮詢專線</h3>
+            <p class="text-xs text-muted mt-1 leading-relaxed">
+              哺乳評估、塞奶疏通、孕婦按摩與退奶陪伴預約諮詢
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-blush-100">
+            <a href="tel:0908208536" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-terracotta hover:bg-blush-600 text-white font-bold text-sm transition active:scale-95">
+              <span>📞 0908-208-536</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-sage-50 border border-sage-500/40 p-4 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-600 text-xs font-bold mb-1.5">
+              官方孕產諮詢資源
+            </span>
+            <h3 class="text-base font-bold text-cocoa">📞 國民健康署孕產兒關懷專線</h3>
+            <p class="text-xs text-muted mt-1 leading-relaxed">
+              提供孕期照護、母乳哺育與產後育兒健康諮詢服務
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-sage-500/20">
+            <a href="tel:0800870870" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-500 text-white font-bold text-sm transition active:scale-95">
+              <span>📞 0800-870-870</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 衛教資料來源與安全就醫提醒 -->
+      <div class="rounded-2xl bg-oat border border-blush-200/80 p-4 text-xs text-muted leading-relaxed space-y-1.5">
+        <p class="font-bold text-cocoa">📚 衛教資料參考來源與健康聲明：</p>
+        <p>
+          本手冊內容參考衛生福利部國民健康署《孕婦健康手冊》、《爸爸孕產育兒衛教手冊》及「孕產婦關懷網站」之公開健康教育資訊整理編撰，並結合泌乳明師 MIZOOMING STUDIO 臨床陪伴經驗。
+        </p>
+        <p class="text-terracotta font-medium">
+          ⚠️ 本指南僅供一般健康教育與陪伴參考，無法取代專業醫療診斷；若媽媽出現發燒（38°C 以上）、乳房劇烈紅腫熱痛、產後異常大量出血，或寶寶有活動力下降、黃疸加深、食慾明顯減退等情形，請立即就醫由醫師評估診治。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部固定翻頁工具列（上一頁、頁碼點點指示器、下一頁） -->
+  <footer class="sticky bottom-0 z-30 bg-oat/95 backdrop-blur-md border-t border-blush-200/80">
+    <div class="w-full max-w-[680px] mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <button id="prevPageBtn" type="button" data-action="prev-page" disabled class="px-4 py-2 rounded-full bg-white hover:bg-blush-50 disabled:opacity-40 disabled:pointer-events-none text-cocoa font-bold text-xs sm:text-sm border border-blush-200 transition active:scale-95 shrink-0 cursor-pointer">
+        ← 上一頁
+      </button>
+
+      <div class="flex flex-col items-center gap-1 min-w-0">
+        <div id="bottomPageDots" class="flex items-center gap-1.5">
+          <!-- 由頂端核心腳本動態產生 10 顆頁碼點點 -->
+        </div>
+        <span id="bottomPageCounter" class="text-[11px] font-bold text-muted">1 / 10</span>
+      </div>
+
+      <button id="nextPageBtn" type="button" data-action="next-page" class="px-4 py-2 rounded-full bg-terracotta hover:bg-blush-600 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-xs sm:text-sm shadow-2xs transition active:scale-95 shrink-0 cursor-pointer">
+        下一頁 →
+      </button>
+    </div>
+  </footer>
+
+  <!-- 輕量提示氣泡 -->
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-cocoa text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    已更新
+  </div>
+
+  <!-- 獨立 Canvas 繪圖區塊（包裹於 try-catch 中，絕不干擾上方任何按鈕與互動事件） -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* 繪製 P.1 封面 1000x1130 溫暖水彩插畫 */
+      function renderCoverIllustration() {
+        var canvas = document.getElementById('coverWatercolorCanvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var w = 1000;
+        var h = 1130;
+
+        var bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#FFF8F6');
+        bgGrad.addColorStop(0.55, '#FDECE8');
+        bgGrad.addColorStop(1, '#F9DCD6');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(244, 189, 183, 0.36)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(540, 0);
+        ctx.bezierCurveTo(470, 170, 240, 220, 0, 330);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(246, 184, 177, 0.26)';
+        ctx.beginPath();
+        ctx.arc(820, 520, 270, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* 右上角粉色愛心母嬰徽章與「泌乳明師」圖標 */
+        ctx.save();
+        ctx.translate(785, 200);
+        ctx.fillStyle = '#E8928C';
+        ctx.beginPath();
+        ctx.moveTo(0, 48);
+        ctx.bezierCurveTo(-78, 12, -88, -68, -28, -82);
+        ctx.bezierCurveTo(8, -90, 22, -55, 0, -34);
+        ctx.bezierCurveTo(28, -55, 76, -34, 62, 16);
+        ctx.bezierCurveTo(52, 46, 20, 56, 0, 48);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFF8F6';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(-18, -42, 18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#E8928C';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        var rays = [[-52, -96, -64, -116], [-18, -106, -20, -130], [20, -102, 28, -124], [54, -84, 70, -102]];
+        for (var r = 0; r < rays.length; r++) {
+          ctx.beginPath();
+          ctx.moveTo(rays[r][0], rays[r][1]);
+          ctx.lineTo(rays[r][2], rays[r][3]);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#E28781';
+        ctx.font = '700 54px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('泌乳明師', 0, 118);
+
+        ctx.strokeStyle = '#E89B95';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-125, 140);
+        ctx.quadraticCurveTo(0, 128, 125, 140);
+        ctx.stroke();
+        ctx.restore();
+
+        /* 右側鼠尾草綠葉枝 */
+        ctx.save();
+        ctx.strokeStyle = '#A8B396';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(815, 650);
+        ctx.quadraticCurveTo(855, 515, 920, 415);
+        ctx.stroke();
+
+        var leaves = [
+          [842, 585, -0.6], [862, 540, 0.5], [872, 495, -0.55],
+          [892, 455, 0.45], [912, 422, -0.2]
+        ];
+        for (var l = 0; l < leaves.length; l++) {
+          ctx.save();
+          ctx.translate(leaves[l][0], leaves[l][1]);
+          ctx.rotate(leaves[l][2]);
+          ctx.fillStyle = 'rgba(173, 187, 152, 0.8)';
+          ctx.beginPath();
+          ctx.ellipse(0, -18, 13, 26, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        /* 蜜桃粉扶手沙發 */
+        ctx.fillStyle = '#F7C9C3';
+        ctx.beginPath();
+        ctx.roundRect(45, 505, 860, 560, 130);
+        ctx.fill();
+
+        ctx.fillStyle = '#FBE0DC';
+        ctx.beginPath();
+        ctx.roundRect(80, 620, 840, 460, 110);
+        ctx.fill();
+
+        /* 孕媽咪長捲髮 */
+        ctx.fillStyle = '#7A5444';
+        ctx.beginPath();
+        ctx.ellipse(355, 360, 155, 185, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* 蜜桃粉孕婦洋裝與圓潤孕肚 */
+        var dressGrad = ctx.createLinearGradient(250, 540, 680, 1080);
+        dressGrad.addColorStop(0, '#F5B3AD');
+        dressGrad.addColorStop(1, '#EAA099');
+        ctx.fillStyle = dressGrad;
+        ctx.beginPath();
+        ctx.moveTo(210, 560);
+        ctx.bezierCurveTo(440, 520, 640, 670, 740, 1130);
+        ctx.lineTo(130, 1130);
+        ctx.closePath();
+        ctx.fill();
+
+        /* 米白針織開襟外套 */
+        ctx.fillStyle = '#FFF9F4';
+        ctx.beginPath();
+        ctx.moveTo(220, 500);
+        ctx.bezierCurveTo(175, 650, 185, 860, 240, 1130);
+        ctx.lineTo(410, 1130);
+        ctx.bezierCurveTo(370, 840, 390, 640, 385, 500);
+        ctx.closePath();
+        ctx.fill();
+
+        /* 孕媽咪側臉與溫柔微笑 */
+        ctx.fillStyle = '#FCE1D4';
+        ctx.beginPath();
+        ctx.ellipse(368, 355, 92, 112, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(235, 134, 128, 0.38)';
+        ctx.beginPath();
+        ctx.ellipse(404, 388, 24, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#6B4638';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(406, 356, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(412, 412, 16, 0.2 * Math.PI, 0.78 * Math.PI);
+        ctx.stroke();
+
+        ctx.fillStyle = '#825B4B';
+        ctx.beginPath();
+        ctx.moveTo(275, 340);
+        ctx.bezierCurveTo(285, 225, 430, 220, 452, 315);
+        ctx.bezierCurveTo(405, 285, 340, 310, 315, 435);
+        ctx.closePath();
+        ctx.fill();
+
+        /* 雙手捧讀照顧指南書本 */
+        ctx.save();
+        ctx.translate(495, 535);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = '#F3B4AE';
+        ctx.strokeStyle = '#C98780';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-125, -75, 125, 155, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(0, -75, 125, 155, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#FFF8F6';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(62, -5, 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#FCE1D4';
+        ctx.beginPath();
+        ctx.roundRect(335, 535, 66, 36, 18);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(595, 515, 62, 34, 17);
+        ctx.fill();
+
+        /* 左上角放射光線與小愛心 */
+        ctx.strokeStyle = '#E8928C';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        var leftRays = [[170, 260, 140, 240], [188, 225, 168, 196], [220, 204, 212, 170]];
+        for (var lr = 0; lr < leftRays.length; lr++) {
+          ctx.beginPath();
+          ctx.moveTo(leftRays[lr][0], leftRays[lr][1]);
+          ctx.lineTo(leftRays[lr][2], leftRays[lr][3]);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(525, 370);
+        ctx.bezierCurveTo(510, 350, 488, 368, 525, 396);
+        ctx.bezierCurveTo(562, 368, 540, 350, 525, 370);
+        ctx.stroke();
+
+        /* 熟睡的橘白小貓咪 */
+        ctx.save();
+        ctx.translate(745, 765);
+        ctx.fillStyle = '#FFFDFB';
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 92, 54, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#E9A76E';
+        ctx.beginPath();
+        ctx.ellipse(22, -16, 46, 26, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDFB';
+        ctx.beginPath();
+        ctx.arc(-58, 4, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#E9A76E';
+        ctx.beginPath();
+        ctx.moveTo(-88, -24);
+        ctx.lineTo(-96, -54);
+        ctx.lineTo(-66, -34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-46, -32);
+        ctx.lineTo(-26, -52);
+        ctx.lineTo(-26, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#7A5444';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(-72, 6, 9, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-44, 6, 9, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+
+        /* 書堆與愛心馬克杯 */
+        ctx.save();
+        ctx.translate(115, 925);
+        ctx.fillStyle = '#E6B78D';
+        ctx.beginPath();
+        ctx.roundRect(-80, 48, 225, 34, 8);
+        ctx.fill();
+        ctx.fillStyle = '#DFC3CE';
+        ctx.beginPath();
+        ctx.roundRect(-72, 14, 210, 34, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDFB';
+        ctx.strokeStyle = '#D5B5AC';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-25, -76, 108, 90, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(85, -32, 22, -Math.PI / 2, Math.PI / 2);
+        ctx.stroke();
+        ctx.fillStyle = '#EAA099';
+        ctx.beginPath();
+        ctx.moveTo(28, -36);
+        ctx.bezierCurveTo(18, -48, 6, -36, 28, -20);
+        ctx.bezierCurveTo(50, -36, 38, -48, 28, -36);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* 繪製 P.9 真實可掃描 LINE 官方帳號 QR Code (https://lin.ee/ri0N7xR, Version 3 Error Correction Level H) */
+      function renderLineOfficialQrCode() {
+        var canvas = document.getElementById('lineQrCodeCanvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var targetText = 'https://lin.ee/ri0N7xR';
+        var qrSize = 29;
+
+        var GF_EXP = new Uint8Array(512);
+        var GF_LOG = new Uint8Array(256);
+        var xVal = 1;
+        for (var i = 0; i < 255; i++) {
+          GF_EXP[i] = xVal;
+          GF_LOG[xVal] = i;
+          xVal <<= 1;
+          if (xVal & 0x100) xVal ^= 0x11d;
+        }
+        for (var j = 255; j < 512; j++) {
+          GF_EXP[j] = GF_EXP[j - 255];
+        }
+
+        function gfMul(a, b) {
+          if (a === 0 || b === 0) return 0;
+          return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+        }
+
+        function rsGeneratorPoly(degree) {
+          var poly = [1];
+          for (var d = 0; d < degree; d++) {
+            var nextPoly = new Array(poly.length + 1).fill(0);
+            var factor = GF_EXP[d];
+            for (var p = 0; p < poly.length; p++) {
+              nextPoly[p] ^= poly[p];
+              nextPoly[p + 1] ^= gfMul(poly[p], factor);
+            }
+            poly = nextPoly;
+          }
+          return poly;
+        }
+
+        function rsComputeRemainder(dataBytes, ecCount) {
+          var gen = rsGeneratorPoly(ecCount);
+          var res = new Array(ecCount).fill(0);
+          for (var b = 0; b < dataBytes.length; b++) {
+            var factor = dataBytes[b] ^ res.shift();
+            res.push(0);
+            for (var k = 0; k < ecCount; k++) {
+              res[k] ^= gfMul(gen[k + 1], factor);
+            }
+          }
+          return res;
+        }
+
+        var bitBuffer = [];
+        function pushBits(val, len) {
+          for (var s = len - 1; s >= 0; s--) {
+            bitBuffer.push((val >>> s) & 1);
+          }
+        }
+
+        pushBits(4, 4);
+        pushBits(targetText.length, 8);
+        for (var cIdx = 0; cIdx < targetText.length; cIdx++) {
+          pushBits(targetText.charCodeAt(cIdx), 8);
+        }
+        pushBits(0, 4);
+        while (bitBuffer.length % 8 !== 0) bitBuffer.push(0);
+
+        var dataCodewords = [];
+        for (var bi = 0; bi < bitBuffer.length; bi += 8) {
+          var byteVal = 0;
+          for (var bit = 0; bit < 8; bit++) {
+            byteVal = (byteVal << 1) | bitBuffer[bi + bit];
+          }
+          dataCodewords.push(byteVal);
+        }
+
+        var padBytes = [0xec, 0x11];
+        var padCounter = 0;
+        while (dataCodewords.length < 26) {
+          dataCodewords.push(padBytes[padCounter % 2]);
+          padCounter++;
+        }
+
+        var block1 = dataCodewords.slice(0, 13);
+        var block2 = dataCodewords.slice(13, 26);
+        var ec1 = rsComputeRemainder(block1, 22);
+        var ec2 = rsComputeRemainder(block2, 22);
+
+        var finalCodewords = [];
+        for (var m = 0; m < 13; m++) {
+          finalCodewords.push(block1[m], block2[m]);
+        }
+        for (var n = 0; n < 22; n++) {
+          finalCodewords.push(ec1[n], ec2[n]);
+        }
+
+        var allBits = [];
+        for (var cwIdx = 0; cwIdx < finalCodewords.length; cwIdx++) {
+          for (var bPos = 7; bPos >= 0; bPos--) {
+            allBits.push((finalCodewords[cwIdx] >>> bPos) & 1);
+          }
+        }
+        for (var rem = 0; rem < 7; rem++) allBits.push(0);
+
+        var modules = [];
+        var isFunction = [];
+        for (var r = 0; r < qrSize; r++) {
+          modules.push(new Array(qrSize).fill(0));
+          isFunction.push(new Array(qrSize).fill(false));
+        }
+
+        function setFuncModule(row, col, val) {
+          if (row < 0 || row >= qrSize || col < 0 || col >= qrSize) return;
+          modules[row][col] = val ? 1 : 0;
+          isFunction[row][col] = true;
+        }
+
+        function placeFinder(topR, leftC) {
+          for (var dr = -1; dr <= 7; dr++) {
+            for (var dc = -1; dc <= 7; dc++) {
+              var inPat = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              var dark = inPat && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFuncModule(topR + dr, leftC + dc, dark);
+            }
+          }
+        }
+
+        placeFinder(0, 0);
+        placeFinder(0, qrSize - 7);
+        placeFinder(qrSize - 7, 0);
+
+        for (var ar = -2; ar <= 2; ar++) {
+          for (var ac = -2; ac <= 2; ac++) {
+            setFuncModule(22 + ar, 22 + ac, Math.max(Math.abs(ar), Math.abs(ac)) !== 1);
+          }
+        }
+
+        for (var t = 8; t < qrSize - 8; t++) {
+          setFuncModule(6, t, t % 2 === 0);
+          setFuncModule(t, 6, t % 2 === 0);
+        }
+
+        setFuncModule(qrSize - 8, 8, 1);
+        for (var f = 0; f < 9; f++) {
+          if (f !== 6) {
+            setFuncModule(8, f, 0);
+            setFuncModule(f, 8, 0);
+          }
+        }
+        for (var f2 = 0; f2 < 8; f2++) {
+          setFuncModule(8, qrSize - 1 - f2, 0);
+          setFuncModule(qrSize - 1 - f2, 8, 0);
+        }
+
+        var bitCursor = 0;
+        var upward = true;
+        for (var rightCol = qrSize - 1; rightCol >= 1; rightCol -= 2) {
+          if (rightCol === 6) rightCol = 5;
+          for (var step = 0; step < qrSize; step++) {
+            var curR = upward ? qrSize - 1 - step : step;
+            for (var dx = 0; dx < 2; dx++) {
+              var curC = rightCol - dx;
+              if (!isFunction[curR][curC]) {
+                var bitValue = bitCursor < allBits.length ? allBits[bitCursor] : 0;
+                bitCursor++;
+                modules[curR][curC] = bitValue;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        for (var mr = 0; mr < qrSize; mr++) {
+          for (var mc = 0; mc < qrSize; mc++) {
+            if (!isFunction[mr][mc] && (mr + mc) % 2 === 0) {
+              modules[mr][mc] ^= 1;
+            }
+          }
+        }
+
+        var formatBits = [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1];
+        var coordsA = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        var coordsB = [
+          [qrSize - 1, 8], [qrSize - 2, 8], [qrSize - 3, 8], [qrSize - 4, 8],
+          [qrSize - 5, 8], [qrSize - 6, 8], [qrSize - 7, 8],
+          [8, qrSize - 8], [8, qrSize - 7], [8, qrSize - 6], [8, qrSize - 5],
+          [8, qrSize - 4], [8, qrSize - 3], [8, qrSize - 2], [8, qrSize - 1]
+        ];
+        for (var fb = 0; fb < 15; fb++) {
+          modules[coordsA[fb][0]][coordsA[fb][1]] = formatBits[fb];
+          modules[coordsB[fb][0]][coordsB[fb][1]] = formatBits[fb];
+        }
+
+        var canvasSize = 360;
+        var quietZone = 2;
+        var totalUnits = qrSize + quietZone * 2;
+        var unit = canvasSize / totalUnits;
+        var lineGreen = '#06C755';
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+        function inFinderBox(rr, cc) {
+          return (rr < 7 && cc < 7) || (rr < 7 && cc >= qrSize - 7) || (rr >= qrSize - 7 && cc < 7);
+        }
+        function inCenterLogoZone(rr, cc) {
+          return rr >= 11 && rr <= 17 && cc >= 9 && cc <= 19;
+        }
+
+        ctx.fillStyle = lineGreen;
+        var modPad = unit * 0.1;
+        var modSize = unit - modPad * 2;
+        var modRadius = unit * 0.28;
+
+        for (var dr2 = 0; dr2 < qrSize; dr2++) {
+          for (var dc2 = 0; dc2 < qrSize; dc2++) {
+            if (inFinderBox(dr2, dc2) || inCenterLogoZone(dr2, dc2)) continue;
+            if (modules[dr2][dc2] === 1) {
+              var x = (dc2 + quietZone) * unit + modPad;
+              var y = (dr2 + quietZone) * unit + modPad;
+              ctx.beginPath();
+              ctx.roundRect(x, y, modSize, modSize, modRadius);
+              ctx.fill();
+            }
+          }
+        }
+
+        function drawRoundedFinderEye(startR, startC) {
+          var x = (startC + quietZone) * unit;
+          var y = (startR + quietZone) * unit;
+          var outerW = 7 * unit;
+
+          ctx.fillStyle = lineGreen;
+          ctx.beginPath();
+          ctx.roundRect(x, y, outerW, outerW, unit * 1.9);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(x + unit, y + unit, 5 * unit, 5 * unit, unit * 1.25);
+          ctx.fill();
+
+          ctx.fillStyle = lineGreen;
+          ctx.beginPath();
+          ctx.roundRect(x + 2 * unit, y + 2 * unit, 3 * unit, 3 * unit, unit * 0.85);
+          ctx.fill();
+        }
+
+        drawRoundedFinderEye(0, 0);
+        drawRoundedFinderEye(0, qrSize - 7);
+        drawRoundedFinderEye(qrSize - 7, 0);
+
+        var logoX = (9 + quietZone) * unit - 2;
+        var logoY = (11 + quietZone) * unit - 2;
+        var logoW = 11 * unit + 4;
+        var logoH = 7 * unit + 4;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.roundRect(logoX, logoY, logoW, logoH, unit * 1.2);
+        ctx.fill();
+
+        ctx.fillStyle = lineGreen;
+        ctx.font = '800 ' + Math.round(unit * 3.15) + 'px "Noto Sans TC", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('LINE', canvasSize / 2, canvasSize / 2 + 1);
+      }
+
+      function scheduleCanvasDrawing() {
+        try {
+          renderCoverIllustration();
+        } catch (e1) {}
+        try {
+          renderLineOfficialQrCode();
+        } catch (e2) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          setTimeout(scheduleCanvasDrawing, 30);
+        });
+      } else {
+        setTimeout(scheduleCanvasDrawing, 30);
+      }
+    })();
+  </script>
+</body>
+</html>
