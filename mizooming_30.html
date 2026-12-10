@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>泌乳明師 Mizooming｜產後 30 秒泌乳狀態檢測</title>
+  <meta name="description" content="30 秒快速評估產後乳房狀態，立刻了解現在適合做的3件事，以及是否需要安排專業泌乳課程。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="泌乳明師 Mizooming｜產後 30 秒泌乳狀態檢測" />
+  <meta property="og:description" content="30 秒快速評估產後乳房狀態，立刻了解現在適合做的3件事，以及是否需要安排專業泌乳課程。" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F7F4EF;
+      color: #2D3436;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:active {
+      transform: scale(0.985);
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-4 px-3 sm:py-8">
+
+  <!-- 手機版主容器 -->
+  <main class="w-full max-w-md bg-[#FDFBF7] rounded-[28px] shadow-xl border border-[#EAE4DA] overflow-hidden flex flex-col min-h-[640px]">
+
+    <!-- 頂部品牌列 -->
+    <header class="px-5 pt-5 pb-3 bg-white border-b border-[#EFEAE2]">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#4F7363] text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold tracking-wide text-[#4F7363]">泌乳明師 MIZOOMING</p>
+            <h1 class="text-base font-bold text-[#2D3436] leading-tight">產後 30 秒泌乳狀態檢測</h1>
+          </div>
+        </div>
+        <span id="step-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F1ECE4] text-[#5C5346]">1 / 5</span>
+      </div>
+
+      <!-- 進度條 -->
+      <div id="progress-wrap" class="mt-3.5 w-full h-1.5 bg-[#EFEAE2] rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-[#4F7363] rounded-full transition-all duration-300" style="width: 20%;"></div>
+      </div>
+    </header>
+
+    <!-- 動態內容區 -->
+    <section id="app-content" class="flex-1 px-5 py-5 flex flex-col justify-between overflow-y-auto">
+      <!-- 由 JS 渲染 -->
+    </section>
+
+    <!-- 品牌專屬頁尾 -->
+    <footer class="px-5 py-3 bg-[#F7F4EF] border-t border-[#EFEAE2] text-center">
+      <p class="text-[11px] text-[#8A8073] tracking-wide">泌乳明師 Mizooming 專業用心｜溫柔陪伴妳的產後每一天</p>
+    </footer>
+
+  </main>
+
+  <!-- 頁內 Modal（衛教詳情 / 預約導流） -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-panel" class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto fade-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 id="modal-title" class="text-lg font-bold text-[#2D3436]"></h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-full bg-[#F3EFE8] text-[#5C5346] flex items-center justify-center hover:bg-[#E5DFD5]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-[#4A4A4A] space-y-3 leading-relaxed"></div>
+      <div class="mt-5">
+        <button type="button" id="modal-confirm" class="w-full py-3 rounded-xl bg-[#4F7363] text-white font-semibold text-sm hover:bg-[#3F5D50] transition">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#2D3436] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    已複製檢測結果
+  </div>
+
+  <script>
+    (function () {
+      const LINE_OA_ID = '@174ylzpv';
+      const state = {
+        step: 1, // 1..5, or 'result'
+        q1: null,
+        q2: null,
+        q3: [],
+        q4Hours: '',
+        q4Ml: '',
+        q5: [],
+        q5OtherText: '',
+        forcedResult: null
+      };
+
+      const Q1_OPTIONS = [
+        { id: 'd1_3', label: '產後 1–3 天', sub: '初乳期／剛起步，身體正在啟動泌乳' },
+        { id: 'd4_14', label: '產後 4–14 天', sub: '生理性漲奶／供需磨合期' },
+        { id: 'd15_plus', label: '產後 15 天以上', sub: '月子中後期／準備返家銜接' }
+      ];
+
+      const Q2_OPTIONS = [
+        { id: 'soft', label: '軟軟的、不太確定有沒有奶', sub: '擔心奶量不足，想確認目前正不正常' },
+        { id: 'full', label: '脹脹熱熱的、緊繃但不至於痛', sub: '感覺奶水充盈或開始有生理性漲奶' },
+        { id: 'lump', label: '有硬塊、局部按壓會痛、或擠不太出來', sub: '出現局部阻塞或塞奶風險' },
+        { id: 'pain', label: '乳頭破皮、含乳痛，或肩頸背緊繃到快崩潰', sub: '哺乳姿勢、含乳或身體疲勞需要調整' },
+        { id: 'fever', label: '發燒（超過 38°C）、畏寒或乳房皮膚紅腫', sub: '身體發出急性發炎警訊' }
+      ];
+
+      const Q3_OPTIONS = [
+        { id: 'direct', label: '純親餵為主' },
+        { id: 'mixed', label: '混合哺餵（母乳＋配方奶）' },
+        { id: 'hand', label: '手擠乳' },
+        { id: 'pump', label: '電動擠乳器' },
+        { id: 'unsure', label: '還在摸索中，不確定怎麼做比較好' }
+      ];
+
+      const Q5_OPTIONS = [
+        { id: 'how_to_express', label: '想知道怎麼擠乳', sub: '手擠乳力道與擠乳器使用節奏' },
+        { id: 'no_stone', label: '希望不要有石頭奶', sub: '預防硬塊、漲奶舒緩不卡關' },
+        { id: 'night_pain', label: '半夜漲奶睡不好、肩頸痠痛想放鬆', sub: '想好好睡一覺、緩解產後緊繃' },
+        { id: 'go_home', label: '擔心之後回家自己帶寶寶、作息銜接不上', sub: '出月子後的新生兒照護與哺乳節奏' },
+        { id: 'other', label: '其他', sub: '自己填寫目前最在意的狀況' }
+      ];
+
+      const RESULTS = {
+        green: {
+          level: 'green',
+          badge: '綠燈｜安心打底型',
+          badgeBg: 'bg-emerald-100 text-emerald-800',
+          border: 'border-emerald-200',
+          headerBg: 'bg-gradient-to-br from-emerald-50 to-[#FDFBF7]',
+          accentText: 'text-emerald-800',
+          headline: '妳的身體正在穩定起步，先放輕鬆！',
+          summary: '目前屬於正常的生理適應階段，奶量少或乳房柔軟並不代表沒奶，請給自己與寶寶一點磨合時間。',
+          doNowTitle: '現在適合做的 3 件小事',
+          doNowList: [
+            '產後初期初乳珍貴且量少是正常的，不需急著跟別人比較毫升數。',
+            '多「刺激」，親餵或「固定頻率」擠奶。',
+            '留意水分與蛋白質攝取，讓身體有能量恢復體力。'
+          ],
+          courseTitle: '需要安排泌乳課程嗎？',
+          courseBadge: '暫不需急著排課',
+          courseBadgeClass: 'bg-emerald-600 text-white',
+          courseDesc: '目前先維持輕鬆與觀察即可！若想在產後好好犒賞自己、放鬆緊繃的肩頸，可視身體情況安排「全身精油舒壓」。',
+          ctaText: '查看《第一次當媽媽》衛教重點'
+        },
+        yellow: {
+          level: 'yellow',
+          badge: '黃燈｜黃金舒緩型',
+          badgeBg: 'bg-amber-100 text-amber-800',
+          border: 'border-amber-200',
+          headerBg: 'bg-gradient-to-br from-amber-50 to-[#FDFBF7]',
+          accentText: 'text-amber-800',
+          headline: '進入泌乳轉折期，適時舒緩就能遠離石頭奶',
+          summary: '乳房開始有充盈感或緊繃，代表奶水正在增加。只要移出節奏對了，就能順利度過漲奶高峰。',
+          doNowTitle: '現在適合做的 3 件小事',
+          doNowList: [
+            '「不暴力推揉」：親餵或擠乳前可以溫柔按摩放鬆乳房、開啟噴乳反射，結束後適時冷敷舒緩。',
+            '維持每 3–4 小時規律移出奶水，避免間隔拉太長導致乳汁堆積。',
+            '餵奶時善用枕頭支撐手臂與腰背，減少肩頸代償出力。'
+          ],
+          courseTitle: '需要安排泌乳課程嗎？',
+          courseBadge: '建議安排舒緩課程',
+          courseBadgeClass: 'bg-amber-600 text-white',
+          courseDesc: '如果此時的你對於母乳哺餵有疑問，很適合預約「乳腺舒緩課程（90 分鐘）」，在黃金轉折期先學會哺餵的知識與技巧，讓你順利度過泌乳高峰期。',
+          ctaText: '預約無痛舒緩課程'
+        },
+        orange: {
+          level: 'orange',
+          badge: '橘燈｜優先急救型',
+          badgeBg: 'bg-orange-100 text-orange-800',
+          border: 'border-orange-200',
+          headerBg: 'bg-gradient-to-br from-orange-50 to-[#FDFBF7]',
+          accentText: 'text-orange-800',
+          headline: '乳房發出求救訊號，讓專業手法幫妳無痛解圍',
+          summary: '已有局部硬塊、疼痛或乳頭破皮狀況，這時候自己硬擠容易越擠越腫，交給專業處理最安全。',
+          doNowTitle: '現在適合做的 3 件小事',
+          doNowList: [
+            '絕對「不可熱敷、不可硬推硬塊」，擠奶後可以冷敷舒緩。',
+            '確認喇叭罩尺寸是否合適乳頭大小、調整擠乳器吸力與使用時間。',
+            '若乳頭破皮疼痛，應請專業人員現場調整寶寶含乳深度與姿勢。'
+          ],
+          courseTitle: '需要安排泌乳課程嗎？',
+          courseBadge: '強烈建議立即預約',
+          courseBadgeClass: 'bg-orange-600 text-white',
+          courseDesc: '若此時乳房沒有紅、腫、熱、痛的情形，可以優先安排「乳腺舒緩課程」，由泌乳明師以無痛手法處理硬塊、排出乳汁，並現場手把手調整妳的擠乳技巧。',
+          ctaText: '優先預約乳腺舒緩課程'
+        },
+        red: {
+          level: 'red',
+          badge: '紅燈｜醫療優先型',
+          badgeBg: 'bg-rose-100 text-rose-800',
+          border: 'border-rose-200',
+          headerBg: 'bg-gradient-to-br from-rose-50 to-[#FDFBF7]',
+          accentText: 'text-rose-800',
+          headline: '疑似乳腺炎徵兆，請優先尋求醫療協助',
+          summary: '發燒、畏寒或皮膚紅腫代表身體可能正在急性發炎，這時候醫療評估與消炎治療是最重要的第一步。',
+          doNowTitle: '現在立刻要做的事（安全指引）',
+          doNowList: [
+            '請盡快前往婦產科／乳房外科就醫，或立即通知產後護理之家護理師測量體溫與評估。',
+            '不可熱敷與任何強力按摩，避免發炎擴散加重不適。',
+            '親餵或擠奶，將奶水順利移出，擠後可先冷敷舒緩不適。'
+          ],
+          courseTitle: '需要安排泌乳課程嗎？',
+          courseBadge: '先就醫，暫緩課程',
+          courseBadgeClass: 'bg-rose-600 text-white',
+          courseDesc: '請先就醫、配合醫師醫囑，評估後才可進行課程。歡迎透過 LINE@ 聯繫泌乳明師，我們一起討論最適合你的方式。',
+          ctaText: '聯繫 LINE@ 專人線上諮詢'
+        }
+      };
+
+      const appContent = document.getElementById('app-content');
+      const progressBar = document.getElementById('progress-bar');
+      const progressWrap = document.getElementById('progress-wrap');
+      const stepBadge = document.getElementById('step-badge');
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const toastEl = document.getElementById('toast');
+
+      function needsQ4() {
+        return state.q3.includes('hand') || state.q3.includes('pump');
+      }
+
+      function computeResultLevel() {
+        if (state.forcedResult) return state.forcedResult;
+        if (state.q2 === 'fever') return 'red';
+        if (state.q2 === 'lump' || state.q2 === 'pain') return 'orange';
+        const hrs = parseFloat(state.q4Hours);
+        if (
+          state.q2 === 'full' ||
+          (!isNaN(hrs) && hrs >= 5) ||
+          (state.q1 === 'd4_14' && (state.q5.includes('no_stone') || state.q5.includes('night_pain')))
+        ) {
+          return 'yellow';
+        }
+        return 'green';
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      function openModal(title, htmlContent) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = htmlContent;
+        modalBackdrop.classList.remove('hidden');
+        modalBackdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        modalBackdrop.classList.remove('flex');
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-confirm').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      function updateHeader() {
+        if (state.step === 'result') {
+          progressWrap.classList.add('hidden');
+          stepBadge.textContent = '檢測完成';
+          stepBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-[#4F7363] text-white';
+        } else {
+          progressWrap.classList.remove('hidden');
+          const pct = (state.step / 5) * 100;
+          progressBar.style.width = pct + '%';
+          stepBadge.textContent = `${state.step} / 5`;
+          stepBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F1ECE4] text-[#5C5346]';
+        }
+      }
+
+      function renderSingleChoice(qNum, title, subtitle, options, selectedVal) {
+        return `
+          <div class="fade-in flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-semibold text-[#D9826C] mb-1.5">QUESTION 0${qNum}</span>
+              <h2 class="text-xl font-bold text-[#2D3436] leading-snug mb-1">${title}</h2>
+              <p class="text-xs text-[#6B7280] mb-4">${subtitle}</p>
+              <div class="space-y-2.5">
+                ${options.map((opt) => {
+                  const active = selectedVal === opt.id;
+                  return `
+                    <button type="button" data-val="${opt.id}" class="single-opt option-card w-full text-left p-3.5 rounded-2xl border-2 ${active ? 'border-[#4F7363] bg-[#EFF5F2]' : 'border-[#EAE4DA] bg-white hover:border-[#C8BFB2]'} flex items-start gap-3">
+                      <span class="mt-0.5 w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${active ? 'border-[#4F7363] bg-[#4F7363]' : 'border-[#C8BFB2]'}">
+                        ${active ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                      </span>
+                      <span>
+                        <span class="block text-sm font-semibold text-[#2D3436]">${opt.label}</span>
+                        ${opt.sub ? `<span class="block text-xs text-[#6B7280] mt-0.5">${opt.sub}</span>` : ''}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <div class="pt-5 flex items-center gap-2.5">
+              ${qNum > 1 ? `<button type="button" id="prev-btn" class="px-4 py-3 rounded-xl border border-[#DDD5C8] text-[#5C5346] text-sm font-semibold hover:bg-[#F3EFE8] transition">上一題</button>` : ''}
+              <button type="button" id="next-btn" class="flex-1 py-3 rounded-xl font-semibold text-sm transition ${selectedVal ? 'bg-[#4F7363] text-white hover:bg-[#3F5D50]' : 'bg-[#E5DFD5] text-[#9A9185] cursor-not-allowed'}" ${selectedVal ? '' : 'disabled'}>下一題</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMultiChoice(qNum, title, subtitle, options, selectedArr, nextLabel) {
+        const hasSelection = selectedArr.length > 0;
+        return `
+          <div class="fade-in flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-semibold text-[#D9826C] mb-1.5">QUESTION 0${qNum}・可複選</span>
+              <h2 class="text-xl font-bold text-[#2D3436] leading-snug mb-1">${title}</h2>
+              <p class="text-xs text-[#6B7280] mb-4">${subtitle}</p>
+              <div class="space-y-2.5">
+                ${options.map((opt) => {
+                  const active = selectedArr.includes(opt.id);
+                  return `
+                    <button type="button" data-val="${opt.id}" class="multi-opt option-card w-full text-left p-3.5 rounded-2xl border-2 ${active ? 'border-[#4F7363] bg-[#EFF5F2]' : 'border-[#EAE4DA] bg-white hover:border-[#C8BFB2]'} flex items-start gap-3">
+                      <span class="mt-0.5 w-5 h-5 rounded-md border-2 flex-shrink-0 flex items-center justify-center ${active ? 'border-[#4F7363] bg-[#4F7363] text-white' : 'border-[#C8BFB2] bg-white'}">
+                        ${active ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                      </span>
+                      <span>
+                        <span class="block text-sm font-semibold text-[#2D3436]">${opt.label}</span>
+                        ${opt.sub ? `<span class="block text-xs text-[#6B7280] mt-0.5">${opt.sub}</span>` : ''}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+                ${qNum === 5 ? `
+                  <div class="pt-0.5">
+                    <input id="q5-other-text" type="text" placeholder="請填寫其他困擾（例如：小白點、寶寶含不住...）" value="${state.q5OtherText.replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2.5 rounded-xl border-2 ${selectedArr.includes('other') ? 'border-[#4F7363] bg-white' : 'border-[#DDD5C8] bg-white'} text-sm text-[#2D3436] placeholder-[#9CA3AF] focus:outline-none focus:border-[#4F7363]" />
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+            <div class="pt-5 flex items-center gap-2.5">
+              <button type="button" id="prev-btn" class="px-4 py-3 rounded-xl border border-[#DDD5C8] text-[#5C5346] text-sm font-semibold hover:bg-[#F3EFE8] transition">上一題</button>
+              <button type="button" id="next-btn" class="flex-1 py-3 rounded-xl font-semibold text-sm transition ${hasSelection ? 'bg-[#4F7363] text-white hover:bg-[#3F5D50]' : 'bg-[#E5DFD5] text-[#9A9185] cursor-not-allowed'}" ${hasSelection ? '' : 'disabled'}>${nextLabel}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderQ4() {
+        return `
+          <div class="fade-in flex-1 flex flex-col justify-between">
+            <div>
+              <span class="inline-block text-xs font-semibold text-[#D9826C] mb-1.5">QUESTION 04・條件題（選填）</span>
+              <h2 class="text-xl font-bold text-[#2D3436] leading-snug mb-1">若是擠奶的話，頻率／量大約是？</h2>
+              <p class="text-xs text-[#6B7280] mb-4">因為妳有勾選擠乳方式，填寫大約數字能幫我們判斷是否有塞奶風險（不確定也可以先略過）。</p>
+
+              <div class="bg-white rounded-2xl border border-[#EAE4DA] p-4 space-y-4 shadow-sm">
+                <div>
+                  <label for="q4-hours" class="block text-xs font-semibold text-[#5C5346] mb-1.5">擠奶頻率</label>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm text-[#4A4A4A]">每</span>
+                    <input id="q4-hours" type="number" min="1" max="24" step="0.5" placeholder="例如 3.5" value="${state.q4Hours}" class="w-28 px-3 py-2.5 rounded-xl border border-[#D8CFC2] bg-[#FDFBF7] text-center text-base font-semibold text-[#2D3436] focus:outline-none focus:border-[#4F7363]" />
+                    <span class="text-sm text-[#4A4A4A]">小時擠一次</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2.5">
+                    ${['2.5', '3', '4', '5', '6'].map((h) => `
+                      <button type="button" data-hrs="${h}" class="preset-hrs px-2.5 py-1 rounded-full text-xs font-medium border ${state.q4Hours === h ? 'bg-[#4F7363] text-white border-[#4F7363]' : 'bg-[#F7F4EF] text-[#5C5346] border-[#E5DFD5]'}">${h} 小時</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="border-t border-[#F1ECE4] pt-4">
+                  <label for="q4-ml" class="block text-xs font-semibold text-[#5C5346] mb-1.5">單次擠奶總量（兩側合計）</label>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm text-[#4A4A4A]">一次的量約</span>
+                    <input id="q4-ml" type="number" min="0" max="1000" step="1" placeholder="例如 5" value="${state.q4Ml}" class="w-28 px-3 py-2.5 rounded-xl border border-[#D8CFC2] bg-[#FDFBF7] text-center text-base font-semibold text-[#2D3436] focus:outline-none focus:border-[#4F7363]" />
+                    <span class="text-sm text-[#4A4A4A]">cc (ml)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mt-2.5">
+                    ${['1', '5', '15', '30', '60', '100'].map((m) => `
+                      <button type="button" data-ml="${m}" class="preset-ml px-2.5 py-1 rounded-full text-xs font-medium border ${state.q4Ml === m ? 'bg-[#4F7363] text-white border-[#4F7363]' : 'bg-[#F7F4EF] text-[#5C5346] border-[#E5DFD5]'}">約 ${m} cc</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-5 flex items-center gap-2.5">
+              <button type="button" id="prev-btn" class="px-4 py-3 rounded-xl border border-[#DDD5C8] text-[#5C5346] text-sm font-semibold hover:bg-[#F3EFE8] transition">上一題</button>
+              <button type="button" id="next-btn" class="flex-1 py-3 rounded-xl bg-[#4F7363] text-white font-semibold text-sm hover:bg-[#3F5D50] transition">下一題</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderResult() {
+        const lv = computeResultLevel();
+        const r = RESULTS[lv];
+        const hrs = parseFloat(state.q4Hours);
+        const showIntervalAlert = !state.forcedResult && !isNaN(hrs) && hrs >= 5;
+        const wantHowToExpress = !state.forcedResult ? state.q5.includes('how_to_express') : (lv === 'green' || lv === 'yellow');
+        const wantNoStone = !state.forcedResult ? state.q5.includes('no_stone') : (lv === 'yellow' || lv === 'orange');
+        const wantGoHome = !state.forcedResult ? state.q5.includes('go_home') : (lv === 'green');
+
+        return `
+          <div class="fade-in space-y-4 pb-2">
+            <!-- 燈號主卡片 -->
+            <div class="rounded-2xl border ${r.border} ${r.headerBg} p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${r.badgeBg}">${r.badge}</span>
+              </div>
+              <h2 class="text-lg font-bold text-[#2D3436] leading-snug">${r.headline}</h2>
+              <p class="text-xs text-[#4A4A4A] mt-1.5 leading-relaxed">${r.summary}</p>
+            </div>
+
+            ${showIntervalAlert ? `
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed">
+                <p class="font-bold mb-1">擠奶頻率提醒（每 ${state.q4Hours} 小時一次）</p>
+                <p>目前擠奶間隔偏長，乳汁長時間停留在乳腺內容易提高石頭奶風險，建議先逐步調整為每 3–4 小時移出一次。</p>
+              </div>
+            ` : ''}
+
+            <!-- 衛教重點 -->
+            <div class="bg-white rounded-2xl border border-[#EAE4DA] p-4 shadow-sm">
+              <h3 class="text-sm font-bold text-[#2D3436] mb-2.5 flex items-center gap-1.5">
+                <span class="w-1.5 h-4 rounded-full bg-[#4F7363] inline-block"></span>
+                ${r.doNowTitle}
+              </h3>
+              <ul class="space-y-2">
+                ${r.doNowList.map((item, idx) => `
+                  <li class="flex items-start gap-2.5 text-xs text-[#4A4A4A] leading-relaxed">
+                    <span class="w-5 h-5 rounded-full bg-[#EFF5F2] text-[#4F7363] font-bold flex-shrink-0 flex items-center justify-center text-[11px] mt-0.5">${idx + 1}</span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <!-- 依 Q5 顯示專屬補充衛教 -->
+            ${(wantHowToExpress || wantNoStone || wantGoHome || (!state.forcedResult && state.q5.includes('other') && state.q5OtherText.trim())) ? `
+              <div class="bg-[#F8F5EE] rounded-2xl border border-[#E5DFD5] p-4 space-y-2.5">
+                <p class="text-xs font-bold text-[#5C5346]">針對妳在意的問題，額外補充：</p>
+                ${wantHowToExpress ? `
+                  <div class="text-xs text-[#4A4A4A] leading-relaxed bg-white/80 rounded-xl p-2.5 border border-[#EAE4DA]">
+                    <span class="font-semibold text-[#4F7363]">怎麼擠乳才不痛：</span>手擠乳採「C 字型」而非拉扯乳頭；過程避免滑推摩擦，可以搭配輕揉按摩放鬆乳房。
+                  </div>
+                ` : ''}
+                ${wantNoStone ? `
+                  <div class="text-xs text-[#4A4A4A] leading-relaxed bg-white/80 rounded-xl p-2.5 border border-[#EAE4DA]">
+                    <span class="font-semibold text-[#D9826C]">遠離石頭奶關鍵：</span>親餵是首選，或是固定擠奶頻率、不硬推、順利移出奶水。
+                  </div>
+                ` : ''}
+                ${wantGoHome ? `
+                  <div class="text-xs text-[#4A4A4A] leading-relaxed bg-white/80 rounded-xl p-2.5 border border-[#EAE4DA]">
+                    <span class="font-semibold text-[#4F7363]">返家銜接不慌張：</span>出月子前可預約「返家銜接到府育兒協助（2 小時）」，由明師到府手把手帶妳建立居家哺乳與寶寶作息。
+                  </div>
+                ` : ''}
+                ${(!state.forcedResult && state.q5.includes('other') && state.q5OtherText.trim()) ? `
+                  <div class="text-xs text-[#4A4A4A] leading-relaxed bg-white/80 rounded-xl p-2.5 border border-[#EAE4DA]">
+                    <span class="font-semibold text-[#5C5346]">妳特別提到的困擾：</span>「${state.q5OtherText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}」— 建議可複製結果傳給 LINE@，讓泌乳明師直接針對這個狀況為妳解答！
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- 是否安排泌乳課程 -->
+            <div class="bg-white rounded-2xl border border-[#EAE4DA] p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-bold text-[#2D3436]">${r.courseTitle}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.courseBadgeClass}">${r.courseBadge}</span>
+              </div>
+              <p class="text-xs text-[#4A4A4A] leading-relaxed">${r.courseDesc}</p>
+            </div>
+
+            <!-- 底部行動按鈕 -->
+            <div class="space-y-2 pt-1">
+              <button type="button" id="copy-result-btn" class="w-full py-3.5 px-4 rounded-xl bg-[#06C755] text-white font-semibold text-sm shadow-sm hover:opacity-90 transition">傳送結果給泌乳明師，由專人線上諮詢</button>
+              <button type="button" id="restart-btn" class="w-full py-2.5 px-3 rounded-xl bg-white border border-[#DDD5C8] text-[#4A4A4A] text-xs font-semibold hover:bg-[#F3EFE8] transition">重新檢測</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function attachStepListeners() {
+        if (state.step === 1) {
+          document.querySelectorAll('.single-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.q1 = btn.getAttribute('data-val');
+              render();
+            });
+          });
+          document.getElementById('next-btn').addEventListener('click', () => {
+            if (!state.q1) return;
+            state.step = 2;
+            render();
+          });
+        } else if (state.step === 2) {
+          document.querySelectorAll('.single-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.q2 = btn.getAttribute('data-val');
+              render();
+            });
+          });
+          document.getElementById('prev-btn').addEventListener('click', () => {
+            state.step = 1;
+            render();
+          });
+          document.getElementById('next-btn').addEventListener('click', () => {
+            if (!state.q2) return;
+            state.step = 3;
+            render();
+          });
+        } else if (state.step === 3) {
+          document.querySelectorAll('.multi-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const val = btn.getAttribute('data-val');
+              if (state.q3.includes(val)) {
+                state.q3 = state.q3.filter((v) => v !== val);
+              } else {
+                state.q3 = [...state.q3, val];
+              }
+              render();
+            });
+          });
+          document.getElementById('prev-btn').addEventListener('click', () => {
+            state.step = 2;
+            render();
+          });
+          document.getElementById('next-btn').addEventListener('click', () => {
+            if (state.q3.length === 0) return;
+            state.step = needsQ4() ? 4 : 5;
+            render();
+          });
+        } else if (state.step === 4) {
+          const hrsInput = document.getElementById('q4-hours');
+          const mlInput = document.getElementById('q4-ml');
+          hrsInput.addEventListener('input', (e) => {
+            state.q4Hours = e.target.value;
+          });
+          mlInput.addEventListener('input', (e) => {
+            state.q4Ml = e.target.value;
+          });
+          document.querySelectorAll('.preset-hrs').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.q4Hours = btn.getAttribute('data-hrs');
+              render();
+            });
+          });
+          document.querySelectorAll('.preset-ml').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.q4Ml = btn.getAttribute('data-ml');
+              render();
+            });
+          });
+          document.getElementById('prev-btn').addEventListener('click', () => {
+            state.step = 3;
+            render();
+          });
+          document.getElementById('next-btn').addEventListener('click', () => {
+            state.step = 5;
+            render();
+          });
+        } else if (state.step === 5) {
+          const otherInput = document.getElementById('q5-other-text');
+          if (otherInput) {
+            otherInput.addEventListener('input', (e) => {
+              state.q5OtherText = e.target.value;
+              if (state.q5OtherText.trim() && !state.q5.includes('other')) {
+                state.q5 = [...state.q5, 'other'];
+                const otherBtn = document.querySelector('.multi-opt[data-val="other"]');
+                if (otherBtn) {
+                  otherBtn.classList.remove('border-[#EAE4DA]', 'bg-white');
+                  otherBtn.classList.add('border-[#4F7363]', 'bg-[#EFF5F2]');
+                  const box = otherBtn.querySelector('span');
+                  if (box) {
+                    box.className = 'mt-0.5 w-5 h-5 rounded-md border-2 flex-shrink-0 flex items-center justify-center border-[#4F7363] bg-[#4F7363] text-white';
+                    box.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+                  }
+                }
+                const nextBtn = document.getElementById('next-btn');
+                if (nextBtn) {
+                  nextBtn.disabled = false;
+                  nextBtn.className = 'flex-1 py-3 rounded-xl font-semibold text-sm transition bg-[#4F7363] text-white hover:bg-[#3F5D50]';
+                }
+              }
+            });
+          }
+          document.querySelectorAll('.multi-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const val = btn.getAttribute('data-val');
+              if (state.q5.includes(val)) {
+                state.q5 = state.q5.filter((v) => v !== val);
+              } else {
+                state.q5 = [...state.q5, val];
+              }
+              render();
+            });
+          });
+          document.getElementById('prev-btn').addEventListener('click', () => {
+            state.step = needsQ4() ? 4 : 3;
+            render();
+          });
+          document.getElementById('next-btn').addEventListener('click', () => {
+            if (state.q5.length === 0) return;
+            state.forcedResult = null;
+            state.step = 'result';
+            render();
+          });
+        } else if (state.step === 'result') {
+          const lv = computeResultLevel();
+          const r = RESULTS[lv];
+          document.getElementById('copy-result-btn').addEventListener('click', () => {
+            const q1Label = (Q1_OPTIONS.find((o) => o.id === state.q1) || {}).label || '未填寫（預覽模式）';
+            const q2Label = (Q2_OPTIONS.find((o) => o.id === state.q2) || {}).label || '未填寫（預覽模式）';
+            const q3Labels = state.q3.length ? state.q3.map((id) => (Q3_OPTIONS.find((o) => o.id === id) || {}).label).join('、') : '未填寫';
+            const q4Text = (state.q4Hours || state.q4Ml) ? `每 ${state.q4Hours || '?'} 小時擠一次，一次約 ${state.q4Ml || '?'} ml` : '未填寫';
+            const q5Labels = state.q5.length ? state.q5.map((id) => id === 'other' && state.q5OtherText.trim() ? `其他（${state.q5OtherText.trim()}）` : (Q5_OPTIONS.find((o) => o.id === id) || {}).label).join('、') : '未填寫';
+
+            const summaryText = [
+              '【泌乳明師｜產後泌乳檢測結果】',
+              `評估燈號：${r.badge}`,
+              `產後天數：${q1Label}`,
+              `乳房體感：${q2Label}`,
+              `餵養/擠乳：${q3Labels}`,
+              `擠奶頻率與量：${q4Text}`,
+              `最困擾的事：${q5Labels}`
+            ].join('\n');
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(summaryText).catch(() => fallbackCopy(summaryText, true));
+            } else {
+              fallbackCopy(summaryText, true);
+            }
+            const lineUrl = `https://line.me/R/oaMessage/${LINE_OA_ID}/?${encodeURIComponent(summaryText)}`;
+            showToast('已複製結果並為您開啟 LINE@！');
+            window.open(lineUrl, '_blank', 'noopener,noreferrer');
+          });
+
+          document.getElementById('restart-btn').addEventListener('click', () => {
+            state.step = 1;
+            state.q1 = null;
+            state.q2 = null;
+            state.q3 = [];
+            state.q4Hours = '';
+            state.q4Ml = '';
+            state.q5 = [];
+            state.q5OtherText = '';
+            state.forcedResult = null;
+            render();
+          });
+        }
+      }
+
+      function fallbackCopy(text, silent) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (!silent) showToast('已複製檢測結果，可貼到 LINE@ 諮詢！');
+        } catch (err) {
+          if (!silent) showToast('請手動截圖保存結果卡片');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function render() {
+        updateHeader();
+
+        if (state.step === 1) {
+          appContent.innerHTML = renderSingleChoice(1, '寶寶出生幾天了？', '不同天數對應不同的乳腺生理階段，幫妳對症給建議。', Q1_OPTIONS, state.q1);
+        } else if (state.step === 2) {
+          appContent.innerHTML = renderSingleChoice(2, '現在乳房的感覺最接近哪一種？', '請選擇目前最明顯的體感狀態。', Q2_OPTIONS, state.q2);
+        } else if (state.step === 3) {
+          const nextText = needsQ4() ? '下一題（填寫擠奶頻率）' : '下一題';
+          appContent.innerHTML = renderMultiChoice(3, '目前主要的餵養／擠乳方式是？', '可以複選目前有在使用的所有方式。', Q3_OPTIONS, state.q3, nextText);
+        } else if (state.step === 4) {
+          appContent.innerHTML = renderQ4();
+        } else if (state.step === 5) {
+          appContent.innerHTML = renderMultiChoice(5, '此刻最讓妳困擾或想解決的事？', '可複選，我們會在結果頁給妳對應的小提醒。', Q5_OPTIONS, state.q5, '看專屬檢測結果');
+        } else {
+          appContent.innerHTML = renderResult();
+        }
+
+        attachStepListeners();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
